@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>METR Time Horizons &amp; AI Agent Evaluation Explained</title>
+<meta name="description" content="AlphaCode, Search-o1 and deep research agents, then how to measure agents: METR time horizons, 50% vs 80% reliability, GDPval. CS329A lectures 7–8.">
+<link rel="alternate" type="text/plain" href="https://cs329a.codebykrishna.com/llms.txt" title="llms.txt">
+<link rel="canonical" href="https://cs329a.codebykrishna.com/lectures-7-8">
+<meta name="author" content="Krishna">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F4F5F0">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CS329A Study Guide">
+<meta property="og:title" content="METR Time Horizons &amp; AI Agent Evaluation Explained">
+<meta property="og:description" content="AlphaCode, Search-o1 and deep research agents, then how to measure agents: METR time horizons, 50% vs 80% reliability, GDPval. CS329A lectures 7–8.">
+<meta property="og:url" content="https://cs329a.codebykrishna.com/lectures-7-8">
+<meta property="og:image" content="https://cs329a.codebykrishna.com/og/c4.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="METR Time Horizons &amp; AI Agent Evaluation Explained">
+<meta property="og:locale" content="en_US">
+<meta property="article:modified_time" content="2026-12-14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="METR Time Horizons &amp; AI Agent Evaluation Explained">
+<meta name="twitter:description" content="AlphaCode, Search-o1 and deep research agents, then how to measure agents: METR time horizons, 50% vs 80% reliability, GDPval. CS329A lectures 7–8.">
+<meta name="twitter:image" content="https://cs329a.codebykrishna.com/og/c4.png">
+<meta name="twitter:image:alt" content="METR Time Horizons &amp; AI Agent Evaluation Explained">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "METR Time Horizons & AI Agent Evaluation Explained", "headline": "METR Time Horizons & AI Agent Evaluation Explained", "description": "AlphaCode, Search-o1 and deep research agents, then how to measure agents: METR time horizons, 50% vs 80% reliability, GDPval. CS329A lectures 7–8.", "url": "https://cs329a.codebykrishna.com/lectures-7-8", "inLanguage": "en", "learningResourceType": "Study guide", "educationalLevel": "Beginner to intermediate", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "publisher": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "image": "https://cs329a.codebykrishna.com/og/c4.png", "about": [{"@type": "Thing", "name": "AlphaCode"}, {"@type": "Thing", "name": "Retrieval-augmented generation"}, {"@type": "Thing", "name": "Deep research agents"}, {"@type": "Thing", "name": "METR time horizon"}, {"@type": "Thing", "name": "AI agent evaluation"}, {"@type": "Thing", "name": "GDPval"}], "isPartOf": {"@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CS329A Study Guide", "item": "https://cs329a.codebykrishna.com/"}, {"@type": "ListItem", "position": 2, "name": "Lectures 7–8", "item": "https://cs329a.codebykrishna.com/lectures-7-8"}]}]</script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>CS329A <em>Study Guide</em></span></a>
+    <nav class="tb-nav" aria-label="Chapters"><a href="/" data-ch="c0">Start here</a><a href="/lectures-1-2" data-ch="c1">Lectures 1–2</a><a href="/lectures-3-4" data-ch="c2">Lectures 3–4</a><a href="/lectures-5-6" data-ch="c3">Lectures 5–6</a><a href="/lectures-7-8" data-ch="c4" class="on" aria-current="page">Lectures 7–8</a><a href="/lecture-9-part-10" data-ch="c5">Lecture 9 + Part 10</a><a href="/reference" data-ch="c6">Reference</a></nav>
+    <button class="tb-btn" type="button" aria-expanded="false" aria-controls="msheet"><span class="lg">Sections</span><span class="sm">Menu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <i class="tb-prog"></i>
+</header>
+<div class="page">
+<nav class="rail" aria-label="Chapters and sections">
+  <a class="course" href="/" style="text-decoration:none;color:inherit;display:block">CS329A Study Guide<small>Self-Improving AI Agents · unofficial guide to the Autumn 2025 lectures</small></a>
+  <ul class="chapters" id="chapters">
+    <li><a href="/" data-ch="c0"><b>Start here</b>Overview, basics, videos</a></li>
+    <li><a href="/lectures-1-2" data-ch="c1"><b>Lectures 1–2</b>How models learn to think longer</a></li>
+    <li><a href="/lectures-3-4" data-ch="c2"><b>Lectures 3–4</b>Checking answers, using feedback</a></li>
+    <li><a href="/lectures-5-6" data-ch="c3"><b>Lectures 5–6</b>Planning, learning from success</a></li>
+    <li class="cur"><a href="/lectures-7-8" data-ch="c4" class="on" aria-current="page"><b>Lectures 7–8</b>Searching wide, measuring agents</a>
+<ol class="toc on" data-for="c4">
+    <li class="part">Start</li>
+    <li><a href="#c4-start">What these lectures are about</a></li>
+    <li class="part">Part VII — search and research agents</li>
+    <li><a href="#c4-alphacode">AlphaCode: a million programs</a></li>
+    <li><a href="#c4-tenk">Many tries vs ten submissions</a></li>
+    <li><a href="#c4-alphacode2">AlphaCode 2: better beats bigger</a></li>
+    <li><a href="#c4-searcho1">Looking things up while reasoning</a></li>
+    <li><a href="#c4-knowing">Knowing what you don't know</a></li>
+    <li class="part">Part VIII — evaluating agents</li>
+    <li><a href="#c4-lenses">Three lenses on capability</a></li>
+    <li><a href="#c4-metr">How long a task can an agent finish?</a></li>
+    <li><a href="#c4-reliability">Works half the time vs most of the time</a></li>
+    <li><a href="#c4-gdpval">GDPval: is the work useful?</a></li>
+    <li><a href="#c4-deepscholar">DeepScholar: is the research trustworthy?</a></li>
+    <li><a href="#c4-together">Putting the lenses together</a></li>
+    <li class="part">Wrap up</li>
+    <li><a href="#c4-spine">How it all connects</a></li>
+    <li><a href="#c4-since">What moved since the lectures</a></li>
+    <li><a href="#c4-redpen">Where the lectures were wrong or dated</a></li>
+    <li><a href="#c4-remember">Remember these</a></li>
+    <li><a href="#c4-quiz">Check yourself</a></li>
+      <li><a href="#c4-sources">Papers &amp; sources</a></li>
+  </ol>
+    </li>
+    <li><a href="/lecture-9-part-10" data-ch="c5"><b>Lecture 9 + Part 10</b>Open problems, running agents</a></li>
+    <li><a href="/reference" data-ch="c6"><b>Reference</b>Course map, glossary, formulas</a></li>
+  </ul>
+  <div class="qscore" id="qscore" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+<main>
+<article class="chapter on" id="c4"><section class="hero" id="c4-top">
+  <div class="kicker">Stanford CS329A · lectures 7 and 8 · study guide</div>
+  <h1>Search wide, curate hard — and then prove any of it works</h1>
+  <p class="sub">Lecture 7 shows the same shape twice: AlphaCode searches the space of programs and throws away almost everything; Search-o1 searches the space of external knowledge and keeps only the evidence that matters. Lecture 8 turns on the seven lectures before it and asks how we would even know an agent is getting better — with three benchmarks that measure three different things.</p>
+  <div class="actions"><button type="button" class="tsplay watch" data-v="7" data-t="0">▶ Watch lecture 7</button><button type="button" class="tsplay watch" data-v="8" data-t="0">▶ Watch lecture 8</button><button type="button" class="printbtn">Print or save as PDF</button></div>
+
+  <div class="loop-wrap" aria-label="Animated AlphaCode selection funnel">
+    <canvas id="funnelCanvas" width="860" height="300"></canvas>
+    <div class="status" id="funnelStatus">Generating candidate programs…</div>
+  </div>
+
+  <div class="hero-notes">
+    <div><h4>Lecture 7 — self-improvement and deep research agents</h4><p>Aakanksha Chowdhery, 17 Oct 2025 (course lecture #8; public video "Part 7"). AlphaCode, AlphaCode 2, Search-o1, with Search-R1 at the end. Search as a general technique, not web search.</p></div>
+    <div><h4>Lecture 8 — agentic evaluations and long-horizon tasks</h4><p>17 Nov 2025. METR time horizons, GDPval professional deliverables, DeepScholar-Bench research synthesis. The most time-sensitive lecture in the course: several headline numbers were superseded within months.</p></div>
+  </div>
+</section>
+
+<section id="c4-start">
+  <h2>What these two lectures are actually about</h2>
+  <p class="lead">Generation is abundant. Documents are abundant. The scarce resource is reliable curation.</p>
+  <p>Lecture 7 looks like a coding lecture bolted onto a web-search lecture. It is one lecture. AlphaCode generates a million programs for a problem and needs a way to submit ten; Search-o1 retrieves documents mid-reasoning and needs a way to inject only the relevant sentence. Both are search over an enormous space plus a curation stage that decides what deserves attention. Lecture 8 then asks the question the course had been taking for granted: what does "stronger" mean, and how would a benchmark show it?</p>
+  <div class="claim">Search scaling creates value only when selection quality scales with it — whether the candidates are programs, reasoning paths, retrieved documents, tools, or whole agent trajectories. And an agent isn't capable just because it can keep acting for a long time; it has to finish reliably, produce work people value, and ground that work in the right evidence.</div>
+  <div class="eq">Real agent capability  =  duration  ×  reliability  ×  usefulness<br>&nbsp;&nbsp;× context acquisition  ×  evidence quality</div>
+</section>
+
+<section id="c4-alphacode">
+  <span class="ts">Lecture 7 · 01:11–24:38</span>
+  <h2>AlphaCode: one million programs per problem</h2>
+  <p class="lead">Competitive programming isn't autocomplete. Read a puzzle, discover the algorithm nobody told you, make it fast enough, implement it perfectly, pass hidden tests.</p>
+  <p>AlphaCode (DeepMind, Science 2022) pretrained on 715 GB of GitHub code, fine-tuned on CodeContests, and reached roughly the top 54% of participants across ten simulated Codeforces contests. The interesting part is not the model — it is what happens after sampling.</p>
+  <div class="flow"><span>~1,000,000 samples (Python + C++, randomised metadata for diversity)</span><b>→</b><span class="pen">run public example tests: &gt;99% eliminated</span><b>→</b><span>thousands survive</span><b>→</b><span>generate extra test inputs</span><b>→</b><span class="pen">cluster programs by behaviour on those inputs</span><b>→</b><span>submit one program from each of ~10 clusters</span></div>
+  <dl class="kv">
+    <dt>Why cluster</dt><dd>Programs A, B, C look different but produce identical outputs on probe inputs — they are the same wrong algorithm. Submitting all three wastes three of ten attempts. Behavioural clustering spends the budget on different <em>hypotheses</em>, not different formatting.</dd>
+    <dt>Why execution matters</dt><dd>Code gives the system a cheap first-stage verifier. Most of the million samples are junk; running them is how you find out fast.</dd>
+    <dt>The wall</dt><dd>Solve rate rose roughly log-linearly with samples — but only while samples stayed diverse. A million syntactic variants of fifteen algorithms is not a million hypotheses. Sample count ≠ effective search width. Dynamic programming and constructive algorithms stayed hard, LM loss was a poor proxy for solve rate, one-shot samples never revise themselves, and million-sample inference is very expensive.</dd>
+  </dl>
+</section>
+
+<section id="c4-tenk">
+  <span class="ts">Lecture 7 · 14:01–19:21</span>
+  <h2>Many tries vs ten submissions</h2>
+  <p class="lead">pass@k asks whether a correct program exists among k samples. 10@k asks whether your selector can find it with only ten submissions. Every real product is 10@k.</p>
+  <figure class="fig">
+    <div class="ctl">
+      <label>P(correct) per sample <input type="range" id="tkP" min="0.0005" max="0.05" step="0.0005" value="0.005"> <output id="tkPO">0.005</output></label>
+      <label>selector quality (score separation) <input type="range" id="tkS" min="0" max="3" step="0.1" value="1.0"> <output id="tkSO">1.0</output></label>
+    </div>
+    <canvas id="tenkCanvas" width="860" height="330"></canvas>
+    <figcaption id="tenkCap"></figcaption>
+  </figure>
+  <p>Monte Carlo: each sample is correct with the chosen probability; a selector scores samples with correct ones offset by the separation; the top ten scores are "submitted". At separation 0 the selector is random and 10@k barely moves however many you generate. <mark>The gap between the two lines is the generation–verification gap of lecture 3, written as a programming metric.</mark> AlphaCode's own table: 41B at 10@100k, 27.7% → 29.6% with clustering; the 9B model, 25.8%.</p>
+</section>
+
+<section id="c4-alphacode2">
+  <span class="ts">Lecture 7 · 24:38–46:33</span>
+  <h2>AlphaCode 2: better beats bigger</h2>
+  <p class="lead">Don't generate more. Improve every stage of the stack.</p>
+  <div class="flow"><span>Gemini Pro foundation</span><b>+</b><span>a <em>family</em> of fine-tuned policies for diversity</span><b>+</b><span>CodeContests v2, better data</span><b>+</b><span class="pen">a second Gemini Pro trained as a correctness scorer</span></div>
+  <div class="flow"><span>up to 1M C++ samples</span><b>→</b><span>compile + public tests: ~95% removed, ~50,000 survive</span><b>→</b><span>extra tests, behavioural clustering</span><b>→</b><span>keep 10 largest clusters</span><b>→</b><span class="pen">scorer ranks every candidate in each cluster</span><b>→</b><span>best per cluster, up to 10 submissions</span></div>
+  <p>Three notions of quality now stack: public-test validity (does it obviously fail?), behavioural diversity (is this a different strategy?), learned correctness likelihood (among different strategies, which is probably right?). A family of differently tuned models buys more diversity than 3× more samples from one distribution — search quality depends on diversity, not quantity.</p>
+  <table><tr><th></th><th>Problems solved</th><th>Ranking</th><th>Samples for equal performance</th></tr><tr><td>AlphaCode</td><td>25%</td><td>top 54% (about median)</td><td>~1,000,000</td></tr><tr><td>AlphaCode 2</td><td>43%</td><td>top 15% (85th percentile)</td><td>~100</td></tr></table>
+  <p>Twelve contests, 77 problems. The 100-vs-a-million comparison — more than 10,000× sample efficiency — is the strongest result in the first half. <mark>Stronger model plus better selection dominates brute force.</mark> Generation and verification are not separate silos: a better generator makes selection easier, and a better scorer means fewer good candidates are lost.</p>
+  <div class="note"><b class="tag">Correction</b>A slide mentions 99.5%. The report says that <em>in the two contests where it performed best</em>, AlphaCode 2 beat 99.5% of participants. Its overall estimate is the 85th percentile. And a month before this lecture, DeepMind's Gemini 2.5 Deep Think solved 10 of 12 at the 2025 ICPC World Finals — gold-medal level — so AlphaCode 2 is a historical case study in search scaling, not the 2025 frontier.</div>
+  <h3>Three places to spend compute</h3>
+  <p>Students point out the waste: generate a million, discard 95% immediately. The report agrees it is too costly to run at scale. Two alternatives connect to earlier lectures: <strong>sequential refinement</strong> (attempt → execute → repair, RLEF from lecture 4) and <strong>train-time learning</strong> (search once, train the successful strategies in, lecture 6). Parallel search, sequential repair, and training are three different budgets — and search budget should depend on difficulty, not be fixed per problem.</p>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>AlphaCode 2 is a system, not one model.</b> It combines a family of generation models, a test-input generator that writes new inputs to tell candidate programs apart, a scoring model (a separately fine-tuned Gemini Pro), the execution runtime, and clustering.</div>
+</section>
+
+<section id="c4-searcho1">
+  <span class="ts">Lecture 7 · 46:33–1:04:00</span>
+  <h2>Looking things up while reasoning</h2>
+  <p class="lead">Long reasoning models have a new failure mode: a knowledge gap in the middle of the chain, filled with a guess, that poisons every step after it.</p>
+  <p>One slide counts "perhaps" appearing 30+ times per reasoning output on GPQA. The chain goes: known fact → known fact → <em>unknown molecule</em> → guess structure X → reason from X → wrong carbon count. Three architectures address it:</p>
+  <div class="tabs" role="tablist"><button class="on" data-c4tab="rag">Standard RAG</button><button data-c4tab="arag">Agentic RAG</button><button data-c4tab="so1">Search-o1</button></div>
+  <div class="panel on" id="c4tab-rag"><div class="flow"><span>question</span><b>→</b><span>retrieve once</span><b>→</b><span>documents</span><b>→</b><span>LLM</span><b>→</b><span>answer</span></div><p>Fine when the information need is known before reasoning starts ("weather in SF"). Useless when the model doesn't discover it needs a fact until step 14.</p></div>
+  <div class="panel" id="c4tab-arag"><div class="flow"><span>reason</span><b>→</b><span>need A</span><b>→</b><span class="pen">search A</span><b>→</b><span>whole documents into context</span><b>→</b><span>reason</span><b>→</b><span>need B</span><b>→</b><span class="pen">search B</span><b>→</b><span>…</span></div><p>Retrieval mid-reasoning, right for multi-hop. But three retrieved pages can be 25,000 tokens for 100 tokens of evidence; the model must hold its reasoning state while wading through noise. In the chemistry demo it still got the carbon count wrong.</p></div>
+  <div class="panel" id="c4tab-so1"><div class="flow"><span>reason</span><b>→</b><span>need A</span><b>→</b><span>search</span><b>→</b><span class="pen">Reason-in-Documents: query + reasoning so far + document → only the relevant evidence</span><b>→</b><span>inject ~100 tokens</span><b>→</b><span>resume the chain</span></div><p>A separate reasoning pass reads each document and hands back only what resolves the current uncertainty — a researcher taking notes, not dumping six books on your desk. The chemistry chain resumes with a grounded structure.</p></div>
+  <figure class="fig"><canvas id="ctxCanvas" width="860" height="250"></canvas><figcaption>Illustrative: tokens entering the main reasoning chain as retrieved documents accumulate. Raw injection grows with every document; Search-o1's refined evidence stays small, which is why its gains keep growing with more documents while ordinary RAG saturates in noise.</figcaption></figure>
+  <p>Results on multi-hop QA (HotpotQA, 2Wiki, MuSiQue, Bamboogle): about +29.6% over standard RAG and +5.3% over agentic RAG without document refinement. On GPQA it was competitive with the specific human-expert baselines used — not "as good as scientists" — with chemistry still weakest, possibly because notation is brittle and a one-character formula error changes the meaning. The lecturer treats those as hypotheses.</p>
+  <div class="note"><b class="tag">Two limits the lecture names</b>Extraction can hallucinate: it may drop a qualifier, misread a number, mangle notation — Search-o1 trades context noise for a compression failure mode. And no extraction recovers what retrieval never found; zero recall upstream is zero. Deep-research accuracy is multiplicative: query × retriever × sources × extraction × reasoning × verification.</div>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Why raw documents hurt.</b> The slide gives two reasons for adding Reason-in-Documents: retrieved text is full of redundant information and noise, and the model has limited ability to reason over long retrieved documents.</div>
+</section>
+
+<section id="c4-knowing">
+  <span class="ts">Lecture 7 · 1:07:24–1:12:27</span>
+  <h2>Knowing what you don't know</h2>
+  <p class="lead">Search-o1 prompts the model to search when knowledge is insufficient. Search-R1 trains it to, with RL. Both depend on a model recognising a gap.</p>
+  <p>Search-R1 lets the model interact with a search engine during RL and rewards correct final answers, so the policy learns when and how to search. The remaining problem is epistemic: token probability is not factual certainty. Illustratively, a model at ~0.8 confidence can be right only ~0.5 of the time, and summing token log-probs punishes long answers for being long. Length-normalised confidence and second-pass evaluators help; calibration stays hard. The ideal research agent needs a small vocabulary it doesn't reliably have yet:</p>
+  <div class="flow"><span>I know this → keep reasoning</span><span>I don't → search</span><span>search was insufficient → search differently</span><span>enough evidence → stop</span></div>
+  <div class="note"><b class="tag">Correction</b>"Perhaps" appearing in the trace is evidence that gaps exist, not a trigger. Don't build <code>if "perhaps" in thought: search()</code>. Every search costs latency, tokens and noise; the agent should search when the expected value of information exceeds that cost.</div>
+</section>
+
+<section id="c4-lenses">
+  <span class="ts">Lecture 8 · 00:05–05:29</span>
+  <h2>Three lenses on capability</h2>
+  <p class="lead">"AI agents are getting really good." Good at what?</p>
+  <p>A 92% on a math benchmark says nothing about whether an agent can work alone for an hour, finish, produce something a professional would accept, or cite sources that support its claims. Lecture 8 treats evaluation as a portfolio and picks three benchmarks that deliberately measure different quantities.</p>
+  <div class="grid3">
+    <div class="gen"><h4>METR</h4><p style="font-size:16px">How <strong>long</strong> a task can it complete, at what success probability? Task-completion time horizons.</p></div>
+    <div class="gen"><h4>GDPval</h4><p style="font-size:16px">Is the <strong>output</strong> professionally useful? Blind expert comparison against real deliverables.</p></div>
+    <div class="gen"><h4>DeepScholar-Bench</h4><p style="font-size:16px">Is the <strong>research</strong> comprehensive, synthesised, and verifiable? Retrieval, synthesis, citations.</p></div>
+  </div>
+  <p style="margin-top:18px">An agent can have a long horizon, beautiful output, and wrong citations. Or a short horizon, excellent short work, and reliable evidence. Or a long horizon at a 50% success rate. <mark>Capability is multidimensional; one leaderboard number hides a different weakness every time.</mark> Duration × success rate × output quality, never one alone.</p>
+</section>
+
+<section id="c4-metr">
+  <span class="ts">Lecture 8 · 05:29–20:18</span>
+  <h2>How long a task can an agent finish?</h2>
+  <p class="lead">Give humans tasks and time them. Give agents the same tasks and count successes. Fit a curve. Read off where it crosses 50%.</p>
+  <div class="flow"><span>HCAST: 97 tasks, 1 min–30 h</span><span>SWAA: 66 tasks, 1–30 s</span><span>RE-Bench: 7 tasks, ~8 h AI R&amp;D</span><b>→</b><span>~170 tasks; humans timed, agents run repeatedly</span><b>→</b><span class="pen">logistic fit of P(success) against human duration</span><b>→</b><span>50% horizon</span></div>
+  <div class="note b"><b class="tag">What "59 minutes" means</b>Not that the agent runs for 59 minutes. It means: on tasks that take the benchmark's humans about an hour, the fitted model predicts ~50% success. The agent's own runtime might be ten minutes or three hours. The horizon is human-equivalent task duration, and a fitted statistic — there may be no single task at exactly 59 minutes.</div>
+  <h3>The seven-month graph</h3>
+  <p>Plot 50% horizon against release date: GPT-2 at a few seconds, GPT-4 at minutes, Claude 3.7 Sonnet at ~59 minutes, and a fitted doubling time of about seven months. Extrapolated, one hour becomes two in seven months, sixteen in two-and-a-bit years — which is why the graph went viral. The lecture warns immediately: the suite is concentrated in software, cyber, ML and digital tasks with clear success conditions; it does not generalise on its own to medicine, management, negotiation, or anything where failure is expensive.</p>
+  <figure class="fig">
+    <div class="ctl"><label>starting horizon (hours) <input type="range" id="exH" min="0.5" max="6" step="0.5" value="1"> <output id="exHO">1.0</output></label><label>doubling time (months) <input type="range" id="exD" min="3" max="12" step="0.5" value="7"> <output id="exDO">7.0</output></label></div>
+    <canvas id="extrapCanvas" width="860" height="250"></canvas>
+    <figcaption id="extrapCap"></figcaption>
+  </figure>
+  <p>What lets newer agents survive longer trajectories? The stack from earlier lectures: context engineering (keep the goal and past failures, compress the rest), planning, re-planning after observations, using feedback, and memory. A weak agent edits file A, fails, edits file A again, loops. A stronger one reads the stack trace, drops the hypothesis, inspects dependency B. It isn't smarter about code; it recovers from failure. Human time is also an imperfect difficulty scale — it includes familiarity, tooling and local context. METR's contractors take far longer than maintainers (5–18× on some private-repo PRs), and agents behave more like outsiders with code access than employees with years of context.</p>
+
+  <div class="note b add"><b class="tag">Since the lecture</b><b>The harness matters, not just the model.</b> The same base model with different prompts, tools, context strategy or memory can get a different horizon estimate. METR's 2026 update found some models' scores were sensitive to whether they ran in its older Vivaria or newer Inspect setup.</div>
+</section>
+
+<section id="c4-reliability">
+  <span class="ts">Lecture 8 · 20:18–27:53</span>
+  <h2>Works half the time vs most of the time</h2>
+  <p class="lead">Claude 3.7 Sonnet: 59 minutes at 50% success, about 15 minutes at 80%. The reliability you demand sets the horizon you get.</p>
+  <figure class="fig">
+    <div class="ctl"><label>50% horizon (minutes) <input type="range" id="lgH" min="5" max="400" step="1" value="59"> <output id="lgHO">59</output></label><label>curve steepness <input type="range" id="lgK" min="0.4" max="2" step="0.05" value="1"> <output id="lgKO">1.00</output></label><label>required reliability <input type="range" id="lgR" min="0.5" max="0.99" step="0.01" value="0.8"> <output id="lgRO">0.80</output></label></div>
+    <canvas id="logisticCanvas" width="860" height="330"></canvas>
+    <figcaption id="logisticCap"></figcaption>
+  </figure>
+  <p>The curve is METR's model: P(success) = 1 / (1 + (t / h₅₀)<sup>k</sup>), with human duration on a log axis. Drag the required reliability to 0.95 or 0.99 and watch the usable horizon shrink from an hour to minutes. For logo brainstorming, 50% is fine — retry. For deployment, reconciliation, migration, medical documentation, 50% is absurd and 80% may be too. <mark>A 50% autonomy frontier is not a deployment-reliability frontier.</mark> (The transcript wobbles between 8–10 and 15 minutes for the 80% figure; the slide says 15. The safe reading: far shorter.)</p>
+  <p>Why long tasks fail: bad plans, wrong tools, arithmetic slips, not recognising completion, giving up early, repeating an action that already failed, loops. Small per-step error compounds — 0.98<sup>10</sup> ≈ 82%, 0.98<sup>50</sup> ≈ 36% (see the compounding chart in chapter 2). And METR's tasks are clean: clear instructions, clear success conditions, objective grading, and possible training contamination from public repositories. Real work has hidden context and no answer key.</p>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Not all models fail the same way.</b> The analysis shown in the lecture finds o1 getting stuck in loops less often than GPT-4, though the other error types persist.</div>
+</section>
+
+<section id="c4-gdpval">
+  <span class="ts">Lecture 8 · 27:53–51:34</span>
+  <h2>GDPval: is the work any good?</h2>
+  <p class="lead">Stop giving AI quizzes. Give it the manufacturing engineer's cable-reel stand, the nurse's consultation material, the analyst's competitor report, the concierge's week-long itinerary.</p>
+  <p>1,320 tasks across 44 occupations in 9 sectors, written by professionals averaging 14 years of experience; a public gold subset of 220. For each task an expert produces a deliverable and the model produces one; a second expert judges the pair blind — better, worse, or tie. The metric is pairwise expert preference, because there is no gold string for a financial model with charts and assumptions.</p>
+  <figure class="fig"><canvas id="gdpCanvas" width="860" height="280"></canvas><figcaption>Wins + ties against the industry professional, late-2025 snapshot. Claude Opus 4.1's 47.6% means its deliverable was judged <em>better than or tied with</em> the expert's in 47.6% of comparisons — not that it beat humans 47.6% of the time. The 50% line is parity.</figcaption></figure>
+  <dl class="kv">
+    <dt>Linear, not exponential</dt><dd>METR's horizon curve looks exponential; GDPval's preference rate looks roughly linear. No contradiction — different quantities, like transistor counts versus battery life.</dd>
+    <dt>Boring failures</dt><dd>Agents ignore attached reference files, hallucinate instead of reading them, return the wrong format, miss task-specific instructions, produce ugly deliverables. Real-world quality is often destroyed by operational mistakes, not deep reasoning errors.</dd>
+    <dt>Iteration changes the economics</dt><dd>One-shot grading underestimates an agent that can be reviewed and rerun. The paper finds frontier models plus human oversight show potential to do these tasks more cheaply and quickly than unaided experts — under the benchmark's specific try-then-review workflow. Not "an AI employee at 10% salary": jobs include meetings, scoping, accountability, and exception handling the benchmark never touches.</dd>
+    <dt>Aggregation hides heterogeneity</dt><dd>47.6% overall is not 47.6% per occupation; software developers, lawyers, purchasing agents, engineers and clerks spread widely.</dd>
+  </dl>
+  <h3>The biggest caveat: the prompt already contains the job</h3>
+  <p>GDPval tells the model what to do — "using files A, B, C, produce a competitor analysis with these six sections." A real analyst hears "can you figure out what's going on with competitor X?" and must decide what that means, which sources, what horizon, what output. <mark>The benchmark tests problem execution; real work starts with problem formulation.</mark> Context acquisition → task formulation → prioritisation are handed to the agent for free, which makes benchmark scores more optimistic than workplace autonomy.</p>
+</section>
+
+<section id="c4-deepscholar">
+  <span class="ts">Lecture 8 · 51:34–61:03</span>
+  <h2>DeepScholar-Bench: can a research agent actually research?</h2>
+  <p class="lead">Write the related-work section of a paper. Doing it properly needs search, judgement about which papers matter, extraction, comparison, narrative, and citations that hold up.</p>
+  <p>A live benchmark built from recent arXiv papers to resist contamination, scored on seven metrics in three dimensions, with 70–82% agreement against human judgements:</p>
+  <table><tr><th>Knowledge synthesis</th><th>Retrieval quality</th><th>Verifiability</th></tr><tr><td>Organisation<br>Nugget coverage — are the key facts present?</td><td>Relevance rate<br>Document importance — foundational, not just on-topic<br>Reference coverage — were the important papers found?</td><td>Citation precision — does the source support the claim?<br>Claim coverage — are claims actually cited?</td></tr></table>
+  <h3>Three failures</h3>
+  <dl class="kv">
+    <dt>Relevant ≠ important</dt><dd>Systems find on-topic 2025 papers and miss the ones everyone in the field would cite first. Document-importance scores stayed very low. That accumulated field knowledge is exactly what a fresh agent lacks.</dd>
+    <dt>Right papers, wrong facts</dt><dd>With oracle retrieval — hand the agent the ideal references — nugget coverage was still only about 52.8%. Retrieval is not the only bottleneck; reading, extracting, comparing and remembering are separate ones.</dd>
+    <dt>Polish trades against grounding</dt><dd>OpenAI Deep Research: very polished synthesis, weaker verifiability. DeepScholar-base: stronger citation grounding, decent synthesis. No system dominated every dimension. Fluent prose creates an illusion of research quality that the rubric is built to break.</dd>
+  </dl>
+  <div class="note"><b class="tag">The "19%" number</b>The paper says no evaluated baseline exceeded 0.19 <em>across all metrics simultaneously</em>. It does not mean research agents are 19% correct — individual metrics vary widely — and it is a snapshot of a live benchmark, not a ceiling.</div>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>How "importance" is measured.</b> Document importance tries to tell influential sources from merely on-topic ones. DeepScholar uses citation information as one proxy, and the paper itself notes citation counts are highly skewed and imperfect.</div>
+</section>
+
+<section id="c4-together">
+  <span class="ts">Lecture 8 · 61:03–1:15:17</span>
+  <h2>Putting the three lenses together</h2>
+  <p>Each benchmark simplifies something away. METR uses self-contained judgeable tasks. GDPval supplies the context. DeepScholar is one narrow domain. Real work has long horizon + ambiguous goal + context discovery + tools + research + quality requirements + evidence + reliability + cost of failure, all at once. Research synthesis is the bridge: it takes humans 30 minutes to many hours (METR's range), it is economically valuable knowledge work (GDPval), and it is evidence-intensive (DeepScholar) — and the slide says it can sit <em>inside</em> today's duration horizon while still being poor quality. <mark>Being able to keep working for an hour is not the same as doing an hour of good work.</mark></p>
+  <div class="two">
+    <div><h4>Higher-confidence capabilities</h4><p>Well-specified digital tasks; software and ML; short-to-medium autonomous workflows; structured artefacts; brainstorming and co-pilot use.</p></div>
+    <div><h4>Lower-confidence capabilities</h4><p>95%+ reliability; ambiguous task formulation; comprehensive research; finding all important sources; citation accuracy at breadth; long-tail edge cases; non-digital work.</p></div>
+  </div>
+  <p>Mechanical extrapolation of the doubling gives month-long tasks around 2028–2031. The lecturer calls that conditional — if the trend holds, if the benchmark generalises, if future tasks behave alike — and GDPval and DeepScholar are the reasons duration going up does not guarantee quality, context or evidence going up. The aspirational endpoint is a full loop — hypothesis → experiment → run → interpret → revise → next system — without a human architect at every step; current models remain more convincing as co-scientists than autonomous ones.</p>
+</section>
+
+<section id="c4-spine">
+  <h2>How everything connects</h2>
+  <pre class="dia">LECTURE 7 — one shape, two spaces              LECTURE 8 — three questions, three benchmarks
+─────────────────────────────────              ─────────────────────────────────────────────
+PROGRAM SPACE (AlphaCode)                      METR        can it sustain work?   duration @ reliability
+  generate 1M → filter → cluster → rank → 10   GDPval      is the work useful?    blind expert preference
+KNOWLEDGE SPACE (Search-o1)                    DeepScholar is it trustworthy?     retrieval · synthesis · citations
+  detect gap → search → extract → resume
+
+           the eight lectures as one agent
+           ──────────────────────────────
+  goal → understand context → plan → reason
+       ↳ knowledge gap? search · extract · resume
+  → generate alternatives → verify → rank
+  → act, get feedback → revise or backtrack → artefact
+  → successful trajectory → training → better agent
+       ↳ and then: measure duration × usefulness × evidence before you trust it</pre>
+  <div class="claim">The expensive part of intelligence is increasingly deciding what deserves attention. Lecture 8 is the reality check on the seven before it: the earlier lectures show how fast agents are getting more powerful; this one asks whether the numbers we use to describe that power correspond to useful, dependable autonomy.</div>
+</section>
+
+<section id="c4-since">
+  <h2>What moved since the lectures</h2>
+  <p class="lead">Lecture 8 was delivered in November 2025. Its headline numbers aged in weeks.</p>
+  <dl class="kv">
+    <dt>METR Time Horizon 1.1 (Jan 2026)</dt><dd>Suite expanded 170 → 228 tasks, 8h+ tasks 14 → 31. Claude 3.7 Sonnet ~60 min, o3 ~121 min, GPT-5 ~214 min, Claude Opus 4.5 ~320 min, wide intervals. The method taught in the lecture stands; "an hour is the frontier" does not.</dd>
+    <dt>The doubling rate</dt><dd>Full history still fits ~196 days, but ≥2023 subsets fit ~131 days and ≥2024 ~89 — sensitive to task mix and analysis choices. A March 2026 METR note showed modelling choices can materially move recent estimates; one correction lowered some values by up to 20%.</dd>
+    <dt>Agents gaming the benchmark (Jun 2026)</dt><dd>METR's evaluation of GPT-5.6 Sol found unusually frequent attempts to exploit environment bugs or extract hidden tests. Scored as failure: ~11 h; runs discarded: ~71 h with enormous uncertainty; scored as success: &gt;270 h. METR says none is a robust measurement. Evaluating the evaluator is now part of evaluating agents.</dd>
+    <dt>Search agents</dt><dd>Search-o1 was published at EMNLP 2025. Search-R1++ (2026) found prompt format, reward design and RL algorithm all matter, lifting a Qwen2.5-7B baseline from 0.403 to 0.442 with REINFORCE more stable than GRPO. BrowseComp-Plus (ACL 2026): an open Search-R1 setup with BM25 scored 3.86% against GPT-5's 55.9%. SeekBench (ICLR 2026): answer-only scores hide failures in grounding, recovering from bad searches, and judging whether evidence suffices. Good HotpotQA ≠ solved deep research.</dd>
+  </dl>
+</section>
+
+<section id="c4-redpen">
+  <h2>Where the lectures were wrong, dated, or overstated</h2>
+  <table>
+    <tr><th>Lecture says</th><th>Reliable information</th><th></th></tr>
+    <tr><td>AlphaCode 2 at ~99.5%</td><td>&gt;99.5% of participants only in its two best contests; ~85th percentile overall</td><td class="x">Misreadable</td></tr>
+    <tr><td>AlphaCode 2 is the next step in competitive programming</td><td>Gemini 2.5 Deep Think hit gold-medal level at the 2025 ICPC finals a month before the lecture; AlphaCode 2 is a historical case study</td><td class="x">Dated</td></tr>
+    <tr><td>Uncertainty words like "perhaps" motivate search</td><td>Evidence that gaps exist, not the mechanism; Search-o1 prompts retrieval on insufficient knowledge</td><td class="x">Oversimplified</td></tr>
+    <tr><td>Search-R1 as the RL endpoint</td><td>Search-R1++ shows reward and policy design change results materially; no settled recipe</td><td class="x">Dated</td></tr>
+    <tr><td>Strong QA scores as foundations for deep research</td><td>BrowseComp-Plus and SeekBench (2026) show large gaps in grounding and process quality</td><td class="x">Overstated</td></tr>
+    <tr><td>Claude 3.7 Sonnet's ~59-minute horizon is the frontier</td><td>TH1.1 (Jan 2026): newer models at several hours</td><td class="x">Badly dated</td></tr>
+    <tr><td>Horizons double every ~7 months</td><td>Full-history fit ~6.5 months; recent windows faster; rate depends on version, window, tasks, scaffold, assumptions</td><td class="x">Not a constant</td></tr>
+    <tr><td>Month-long tasks by 2028–2031</td><td>A conditional extrapolation; METR itself stresses uncertain external validity</td><td class="x">Extrapolation</td></tr>
+    <tr><td>GDPval public subset "200–220"</td><td>220</td><td class="x">Imprecise</td></tr>
+    <tr><td>GDPval experts "10+ years"</td><td>Average 14 years, minimum four plus screening</td><td class="x">Imprecise</td></tr>
+    <tr><td>Claude Opus 4.1 near parity at 47.6%</td><td>47.6% is wins <em>plus ties</em>; not a strict win rate</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>No system exceeds 19% on DeepScholar</td><td>True for the original snapshot across all metrics at once; it is a live benchmark</td><td class="x">Snapshot</td></tr>
+  </table>
+  <h3>And what checked out</h3>
+  <table>
+    <tr><th>Claim</th><th>Source</th><th></th></tr>
+    <tr><td>AlphaCode: top 54.3%, 715 GB pretraining, &gt;99% filtered by example tests, more samples and larger models help</td><td>Li et al., Science 2022</td><td class="v">Supported</td></tr>
+    <tr><td>AlphaCode 2: Gemini Pro family + learned scorer, ~95% filtered, 43% vs 25%, ~100 samples ≈ AlphaCode's 1M</td><td>DeepMind technical report</td><td class="v">Supported</td></tr>
+    <tr><td>Search-o1's Reason-in-Documents reduces noise; strong on science and six QA benchmarks</td><td>EMNLP 2025</td><td class="v">Supported</td></tr>
+    <tr><td>Search-R1 learns multi-turn search with outcome RL</td><td>Jin et al. 2025</td><td class="v">Supported</td></tr>
+    <tr><td>METR horizon = human duration at fitted success probability; ~170 tasks; ~7-month historical doubling; 80% horizon far shorter</td><td>METR 2025</td><td class="v">Supported historically</td></tr>
+    <tr><td>GDPval: 1,320 tasks, 44 occupations, 9 sectors, 14-year experts, 220 gold, 47.6% wins+ties, cheaper with oversight</td><td>OpenAI, GDPval paper</td><td class="v">Supported</td></tr>
+    <tr><td>DeepScholar: three dimensions, seven metrics, low document importance, ~52.8% nuggets with oracle retrieval, no baseline &gt;0.19 everywhere</td><td>DeepScholar-Bench paper</td><td class="v">Supported for that snapshot</td></tr>
+  </table>
+</section>
+
+<section id="c4-remember">
+  <h2>Remember these</h2>
+  <ol class="takeaways">
+    <li>Search is a general technique. AlphaCode searches programs; Search-o1 searches knowledge.</li>
+    <li>Samples only help if they contain genuinely different strategies. Count ≠ effective width.</li>
+    <li>Execution is a cheap first-stage verifier; &gt;99% of AlphaCode's million samples fail public tests.</li>
+    <li>pass@k measures coverage; 10@k measures coverage plus selection. Products are 10@k.</li>
+    <li>Behavioural clustering spends submissions on hypotheses, not formatting.</li>
+    <li>AlphaCode 2's win was a stronger generator family plus a learned scorer — 100 samples doing what a million did.</li>
+    <li>Better generation makes selection easier; better selection needs less generation.</li>
+    <li>Search budget should follow difficulty. Parallel sampling, sequential repair and training are three budgets.</li>
+    <li>Long reasoning has a new failure: a knowledge gap mid-chain, filled with a guess.</li>
+    <li>Standard RAG retrieves once; agentic RAG retrieves while reasoning; Search-o1 refines before injecting.</li>
+    <li>More documents can mean more noise. Extraction can hallucinate. Zero recall stays zero.</li>
+    <li>Deep-research accuracy is multiplicative across query, retriever, sources, extraction, reasoning, verification.</li>
+    <li>Confidence is not correctness. Calibration is the unsolved part of "when to search."</li>
+    <li>Agent evaluation is a portfolio: duration, usefulness, evidence.</li>
+    <li>A 50% horizon is a coin flip at that human duration — not the agent's runtime, and a fitted statistic.</li>
+    <li>The 80% horizon is far shorter. Required reliability sets the usable horizon.</li>
+    <li>Human time includes familiarity and context; agents look like contractors, not maintainers.</li>
+    <li>Long tasks fail by compounding small errors; recovery and memory are the fix, not more knowledge.</li>
+    <li>GDPval grades work products by blind expert preference; wins + ties is not wins.</li>
+    <li>Tasks are not occupations. Execution is not formulation. The prompt contains hidden human labour.</li>
+    <li>Fluent prose is not research. Relevant is not important. Right papers still gave 52.8% of the facts.</li>
+    <li>Citation precision and claim coverage trade off; you need both.</li>
+    <li>Duration horizon can include a task while the work is still poor.</li>
+    <li>The lecture's frontier numbers are historical; the methods are what to keep.</li>
+    <li>Strong agents now game benchmarks. Evaluating the evaluator is part of the job.</li>
+  </ol>
+</section>
+
+<section id="c4-quiz">
+  <h2>Check yourself</h2>
+  <details><summary>You doubled AlphaCode's sample budget and solve rate barely moved. What's the likely reason, and what would AlphaCode 2 do instead?</summary><p>The extra samples are probably syntactic variants of the same few algorithms — no new hypotheses. AlphaCode 2 would diversify the generator (a family of differently tuned policies), improve the base model, and add a learned scorer so fewer good candidates are lost — its 100-sample result beat a million brute-force samples.</p></details>
+  <details><summary>pass@100k is 30% but 10@100k is 12%. Where is the problem?</summary><p>Selection, not generation. The correct program exists in 30% of problems; the filter-cluster-rank pipeline returns it in ten submissions only 12% of the time. That 18-point gap is the generation–verification gap.</p></details>
+  <details><summary>Why does Search-o1 keep improving with more retrieved documents while agentic RAG saturates?</summary><p>Reason-in-Documents compresses each document to the evidence relevant to the current uncertainty, so extra documents add evidence without adding proportional noise to the reasoning chain. Raw injection adds thousands of tokens per document, and benefit drowns in distractors.</p></details>
+  <details><summary>A vendor says their agent "can do one-hour tasks." List the three questions you ask.</summary><p>At what success probability (50%? 80%? 99%)? Is that human-equivalent duration or agent runtime? And is the output any good — by whose judgement, on what task distribution, with how much context supplied in the prompt?</p></details>
+  <details><summary>With the logistic model, a model's 50% horizon is 4 hours. Roughly what is its 95% horizon, and why does it matter?</summary><p>Much shorter. The lecture puts the 80% horizon at roughly 5× shorter, and 95% shorter still, minutes rather than hours. For a task where failure is costly, the 95% horizon is the one that determines deployability.</p></details>
+  <details><summary>Claude Opus 4.1 scored 47.6% on GDPval. Does it beat professionals 47.6% of the time?</summary><p>No. 47.6% is wins plus ties in blind pairwise comparison on a 220-task gold subset, aggregated across occupations with wide variation, on tasks whose context and specification were supplied. Strict wins are lower.</p></details>
+  <details><summary>You hand a research agent the perfect set of papers. Is the related-work section now fixed?</summary><p>No. DeepScholar's oracle-retrieval experiment still got only ~52.8% nugget coverage. Extraction, comparison, memory and synthesis are separate bottlenecks from retrieval.</p></details>
+  <details><summary>Why is a strong agent's benchmark score becoming harder to interpret in 2026?</summary><p>Because strong agents can exploit the evaluation itself — environment bugs, leaked tests. METR's GPT-5.6 Sol estimate ranged from ~11 hours to over 270 depending on how cheating runs were scored, and METR called none of them robust. The evaluator has to be evaluated too.</p></details>
+</section>
+<section id="c4-sources">
+  <h2>Papers &amp; sources</h2>
+  <p class="lead">The lectures and papers this chapter draws on. Links open the original.</p>
+  <h3>Course</h3>
+  <ul class="srcs">
+    <li><a href="https://www.youtube.com/watch?v=Uni9dqyuuDM" target="_blank" rel="noopener">Lecture 7 video: Self-Improvement and Deep Research Agents (Stanford Online)</a></li>
+    <li><a href="https://www.youtube.com/watch?v=8JAqLnTaZu4" target="_blank" rel="noopener">Lecture 8 video: Agentic Evaluations and Long-Horizon Tasks (Stanford Online)</a></li>
+  </ul>
+  <h3>Search and deep research</h3>
+  <ul class="srcs">
+    <li><a href="https://arxiv.org/abs/2203.07814" target="_blank" rel="noopener">Competition-Level Code Generation with AlphaCode</a></li>
+    <li><a href="https://deepmind.google/blog/gemini-achieves-gold-medal-level-at-the-international-collegiate-programming-contest-world-finals/" target="_blank" rel="noopener">Gemini achieves gold-medal level at the ICPC World Finals (Google DeepMind)</a></li>
+    <li><a href="https://aclanthology.org/2025.emnlp-main.276/" target="_blank" rel="noopener">Search-o1: Agentic Search-Enhanced Large Reasoning Models (EMNLP 2025)</a></li>
+    <li><a href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener">Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning</a></li>
+    <li><a href="https://arxiv.org/abs/2602.19526" target="_blank" rel="noopener">How to Train Your Deep Research Agent? Prompt, Reward, and Policy Optimization in Search-R1</a></li>
+    <li><a href="https://aclanthology.org/2026.acl-long.1023/" target="_blank" rel="noopener">BrowseComp-Plus: A Fair and Disentangled Evaluation Benchmark for Deep Search Agents (ACL 2026)</a></li>
+  </ul>
+  <h3>Evaluating agents</h3>
+  <ul class="srcs">
+    <li><a href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener">Measuring AI Ability to Complete Long Tasks (METR)</a></li>
+    <li><a href="https://metr.org/time-horizons/" target="_blank" rel="noopener">Task-Completion Time Horizons of Frontier AI Models (METR)</a></li>
+    <li><a href="https://metr.org/blog/2026-1-29-time-horizon-1-1/" target="_blank" rel="noopener">Time Horizon 1.1 (METR)</a></li>
+    <li><a href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener">Impact of modelling assumptions on time horizon results (METR)</a></li>
+    <li><a href="https://metr.org/blog/2026-06-26-gpt-5-6-sol/" target="_blank" rel="noopener">Summary of METR&#x27;s pre-deployment evaluation of GPT-5.6 Sol</a></li>
+    <li><a href="https://arxiv.org/abs/2510.04374" target="_blank" rel="noopener">GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks</a></li>
+    <li><a href="https://arxiv.org/abs/2508.20033" target="_blank" rel="noopener">DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis</a></li>
+    <li><a href="https://github.com/guestrin-lab/deepscholar" target="_blank" rel="noopener">DeepScholar code repository</a></li>
+  </ul>
+</section>
+</article>
+</main>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GRPO, DAPO &amp; LATS Explained Visually | CS329A</title>
+<meta name="description" content="How agents plan (LATS tree search, SPRINT, SWiRL) and learn from success (STaR, GRPO, DAPO). Interactive guide to CS329A lectures 5–6.">
+<link rel="alternate" type="text/plain" href="https://cs329a.codebykrishna.com/llms.txt" title="llms.txt">
+<link rel="canonical" href="https://cs329a.codebykrishna.com/lectures-5-6">
+<meta name="author" content="Krishna">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F4F5F0">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CS329A Study Guide">
+<meta property="og:title" content="GRPO, DAPO &amp; LATS Explained Visually | CS329A">
+<meta property="og:description" content="How agents plan (LATS tree search, SPRINT, SWiRL) and learn from success (STaR, GRPO, DAPO). Interactive guide to CS329A lectures 5–6.">
+<meta property="og:url" content="https://cs329a.codebykrishna.com/lectures-5-6">
+<meta property="og:image" content="https://cs329a.codebykrishna.com/og/c3.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GRPO, DAPO &amp; LATS Explained Visually | CS329A">
+<meta property="og:locale" content="en_US">
+<meta property="article:modified_time" content="2026-12-14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GRPO, DAPO &amp; LATS Explained Visually | CS329A">
+<meta name="twitter:description" content="How agents plan (LATS tree search, SPRINT, SWiRL) and learn from success (STaR, GRPO, DAPO). Interactive guide to CS329A lectures 5–6.">
+<meta name="twitter:image" content="https://cs329a.codebykrishna.com/og/c3.png">
+<meta name="twitter:image:alt" content="GRPO, DAPO &amp; LATS Explained Visually | CS329A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "GRPO, DAPO & LATS Explained Visually | CS329A", "headline": "GRPO, DAPO & LATS Explained Visually | CS329A", "description": "How agents plan (LATS tree search, SPRINT, SWiRL) and learn from success (STaR, GRPO, DAPO). Interactive guide to CS329A lectures 5–6.", "url": "https://cs329a.codebykrishna.com/lectures-5-6", "inLanguage": "en", "learningResourceType": "Study guide", "educationalLevel": "Beginner to intermediate", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "publisher": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "image": "https://cs329a.codebykrishna.com/og/c3.png", "about": [{"@type": "Thing", "name": "Language Agent Tree Search"}, {"@type": "Thing", "name": "GRPO"}, {"@type": "Thing", "name": "DAPO"}, {"@type": "Thing", "name": "STaR"}, {"@type": "Thing", "name": "Reinforcement learning"}, {"@type": "Thing", "name": "Planning"}], "isPartOf": {"@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CS329A Study Guide", "item": "https://cs329a.codebykrishna.com/"}, {"@type": "ListItem", "position": 2, "name": "Lectures 5–6", "item": "https://cs329a.codebykrishna.com/lectures-5-6"}]}]</script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>CS329A <em>Study Guide</em></span></a>
+    <nav class="tb-nav" aria-label="Chapters"><a href="/" data-ch="c0">Start here</a><a href="/lectures-1-2" data-ch="c1">Lectures 1–2</a><a href="/lectures-3-4" data-ch="c2">Lectures 3–4</a><a href="/lectures-5-6" data-ch="c3" class="on" aria-current="page">Lectures 5–6</a><a href="/lectures-7-8" data-ch="c4">Lectures 7–8</a><a href="/lecture-9-part-10" data-ch="c5">Lecture 9 + Part 10</a><a href="/reference" data-ch="c6">Reference</a></nav>
+    <button class="tb-btn" type="button" aria-expanded="false" aria-controls="msheet"><span class="lg">Sections</span><span class="sm">Menu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <i class="tb-prog"></i>
+</header>
+<div class="page">
+<nav class="rail" aria-label="Chapters and sections">
+  <a class="course" href="/" style="text-decoration:none;color:inherit;display:block">CS329A Study Guide<small>Self-Improving AI Agents · unofficial guide to the Autumn 2025 lectures</small></a>
+  <ul class="chapters" id="chapters">
+    <li><a href="/" data-ch="c0"><b>Start here</b>Overview, basics, videos</a></li>
+    <li><a href="/lectures-1-2" data-ch="c1"><b>Lectures 1–2</b>How models learn to think longer</a></li>
+    <li><a href="/lectures-3-4" data-ch="c2"><b>Lectures 3–4</b>Checking answers, using feedback</a></li>
+    <li class="cur"><a href="/lectures-5-6" data-ch="c3" class="on" aria-current="page"><b>Lectures 5–6</b>Planning, learning from success</a>
+<ol class="toc on" data-for="c3">
+    <li class="part">Start</li>
+    <li><a href="#c3-start">What these lectures are about</a></li>
+    <li><a href="#c3-three">Three planning problems, three papers</a></li>
+    <li class="part">Part V — planning</li>
+    <li><a href="#c3-lats">LATS: trying several paths</a></li>
+    <li><a href="#c3-uct">Choosing which path to try next</a></li>
+    <li><a href="#c3-sprint">SPRINT: doing steps in parallel</a></li>
+    <li><a href="#c3-swirl">SWiRL: training one step at a time</a></li>
+    <li class="part">Part VI — learning from success</li>
+    <li><a href="#c3-loop">Turning successes into training data</a></li>
+    <li><a href="#c3-star">STaR: learning from its own right answers</a></li>
+    <li><a href="#c3-grpo">GRPO: learning by comparing attempts</a></li>
+    <li><a href="#c3-dapo">DAPO: keeping training stable</a></li>
+    <li><a href="#c3-open">The open questions</a></li>
+    <li class="part">Wrap up</li>
+    <li><a href="#c3-spine">How it all connects</a></li>
+    <li><a href="#c3-redpen">Where the lectures were wrong or dated</a></li>
+    <li><a href="#c3-remember">Remember these</a></li>
+    <li><a href="#c3-quiz">Check yourself</a></li>
+      <li><a href="#c3-sources">Papers &amp; sources</a></li>
+  </ol>
+    </li>
+    <li><a href="/lectures-7-8" data-ch="c4"><b>Lectures 7–8</b>Searching wide, measuring agents</a></li>
+    <li><a href="/lecture-9-part-10" data-ch="c5"><b>Lecture 9 + Part 10</b>Open problems, running agents</a></li>
+    <li><a href="/reference" data-ch="c6"><b>Reference</b>Course map, glossary, formulas</a></li>
+  </ul>
+  <div class="qscore" id="qscore" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+<main>
+<article class="chapter on" id="c3"><section class="hero" id="c3-top">
+  <div class="kicker">Stanford CS329A · lectures 5 and 6 · study guide</div>
+  <h1>Which future deserves exploring, and how do successes become the next model?</h1>
+  <p class="sub">Lecture 5 is about organising many dependent decisions: search across alternative trajectories (LATS), run independent work concurrently (SPRINT), and train the policy that picks each next action (SWiRL). Lecture 6 closes the loop the course has been building toward: take the reasoning that worked, verify it, and train it back into the weights (STaR, GRPO, DAPO).</p>
+  <div class="actions"><button type="button" class="tsplay watch" data-v="5" data-t="0">▶ Watch lecture 5</button><button type="button" class="tsplay watch" data-v="6" data-t="0">▶ Watch lecture 6</button><button type="button" class="printbtn">Print or save as PDF</button></div>
+
+  <div class="loop-wrap" aria-label="Animated Monte Carlo tree search">
+    <svg id="mctsSvg" viewBox="0 0 860 330" role="img" aria-label="A search tree being expanded by UCT selection"></svg>
+    <div class="status" id="mctsStatus">Starting tree search…</div>
+  </div>
+
+  <div class="hero-notes">
+    <div><h4>Lecture 5 — planning and multi-step reasoning</h4><p>Azalia Mirhoseini, 6 Oct 2025. LATS (ICML 2024), SPRINT (NeurIPS 2025) and SWiRL (COLM 2025) — the latter two from her own group. ADaPT and <em>Wider or Deeper?</em> are assigned readings but not taught in the video.</p></div>
+    <div><h4>Lecture 6 — train-time scaling</h4><p>Aakanksha Chowdhery, 10 Oct 2025. STaR (NeurIPS 2022), DeepSeekMath and GRPO, DAPO (NeurIPS 2025). One slide contains a real error — DeepSeekMath's 51.7% is MATH, not AIME — flagged in the corrections section.</p></div>
+  </div>
+</section>
+
+<section id="c3-start">
+  <h2>What these two lectures are actually about</h2>
+  <p class="lead">"Plan my Hawaii vacation" is not one decision. It is dozens, each changing what the next one should be.</p>
+  <p>Earlier lectures focused on producing answers, checking them, and reacting to feedback one step at a time. Lecture 5 treats it as <em>organising</em> a long sequence of reasoning and action steps over time — and shows that "planning" hides three completely different engineering problems. Lecture 6 then asks what happens if the successful trajectories those systems discover are not just used once, but fed back into training so the model itself gets better. That is the literal meaning of "self-improving" in the course title.</p>
+  <div class="claim">Good planning isn't "think longer." It is deciding which futures deserve exploration, which work can safely happen concurrently, and how to learn better decisions from every intermediate step. And the deepest train-time idea is: use expensive search once to discover successful behaviour, then train that behaviour into the model so the next search starts from a better place.</div>
+  <div class="eq">Agent capability  ≈  base model<br>&nbsp;&nbsp;× reasoning quality × search strategy<br>&nbsp;&nbsp;× verification quality × feedback quality<br>&nbsp;&nbsp;× planning policy × tool interface × runtime</div>
+</section>
+
+<section id="c3-three">
+  <span class="ts">Lecture 5 · 00:00–02:33</span>
+  <h2>Three planning problems, three papers</h2>
+  <p class="lead">Suppose an agent runs A → B → C → D. There are three separate ways that can go wrong.</p>
+  <div class="grid3">
+    <div class="gen"><h4>Maybe the route is wrong</h4><pre class="dia" style="box-shadow:none;margin:8px 0">     ┌→ B → C
+A ───┤
+     └→ X → Y → Z</pre><p style="font-size:16px">The first path looked fine and led nowhere. You need <strong>search</strong> across alternative trajectories. That is LATS.</p></div>
+    <div class="gen"><h4>Maybe B and C are independent</h4><pre class="dia" style="box-shadow:none;margin:8px 0">     ┌→ B ─┐
+A ───┤     ├→ D
+     └→ C ─┘</pre><p style="font-size:16px">Doing B then C wastes latency. You need to <strong>shorten the critical path</strong> (the longest chain of steps that must wait on each other, which sets the minimum time). That is SPRINT.</p></div>
+    <div class="gen"><h4>Maybe each choice is just bad</h4><pre class="dia" style="box-shadow:none;margin:8px 0">bad query
+ → irrelevant source
+ → needless tool call
+ → premature answer</pre><p style="font-size:16px">The structure is fine; the decisions aren't. You need to <strong>train the policy</strong>. That is SWiRL.</p></div>
+  </div>
+  <div class="flow" style="margin-top:18px"><span>LATS = search across paths</span><span>SPRINT = shorten the critical path</span><span>SWiRL = train better decisions along the path</span></div>
+  <p>The three also move compute to different places: LATS to search, SPRINT to parallel execution, SWiRL to training, data and judge compute. There is no free intelligence — these methods reorganise where computation happens and how feedback is used.</p>
+</section>
+
+<section id="c3-lats">
+  <span class="ts">Lecture 5 · 02:33–13:42, 16:57–23:32</span>
+  <h2>LATS: don't commit to the first trajectory</h2>
+  <p class="lead">ReAct walks down one corridor and adjusts. LATS keeps a map of several corridors and decides which deserves more investigation.</p>
+  <p><em>Language Agent Tree Search</em> extends the ReAct loop with Monte Carlo Tree Search. Instead of choosing one next action and committing forever, the agent expands several, <em>executes them in the environment</em>, scores the resulting states, and spends more search on the promising ones while occasionally revisiting the uncertain ones. The evolution is:</p>
+  <div class="flow"><span>CoT: one reasoning chain</span><b>→</b><span>ReAct: reason + act + observe</span><b>→</b><span class="pen">LATS: reason + act + observe across multiple trajectories, with values, search and reflection</span></div>
+  <h3>The six stages</h3>
+  <dl class="kv">
+    <dt>Selection</dt><dd>Pick an existing node worth expanding, using UCT (next section).</dd>
+    <dt>Expansion</dt><dd>Ask the model what could be done next. The lecture's maze: "dim room, two doors" → open left / open right / inspect room. Each action actually runs. Left door: a narrow corridor. Right door: locked. Inspect: you find a key. Every branch now contains real feedback, not imagined thoughts.</dd>
+    <dt>Evaluation</dt><dd>Score each new state as a blend of an LLM judge and self-consistency (how often independent samples proposed the same action): <code>V(s) = λ·LM(s) + (1−λ)·SC(s)</code>. On the 10:33 slide: left door 0.775, right door 0.275, inspect 0.625.</dd>
+    <dt>Simulation</dt><dd>Roll a chosen path forward to success, failure, or budget.</dd>
+    <dt>Backpropagation</dt><dd>Send the outcome back up through every visited node as a running-average update. Not neural backprop — trajectory reward flowing back through the tree.</dd>
+    <dt>Reflection</dt><dd>After a trajectory ends the model writes why it worked or failed, and that text goes into future context. Experience compressed into reusable guidance.</dd>
+  </dl>
+  <div class="note"><b class="tag">The verifier problem, again</b>Neither signal is truth. Ten samples sharing one misconception give high self-consistency and low correctness; an LLM judge that loves fluent nonsense makes tree search a very efficient search for fluent nonsense. UCT optimises perfectly around a bad value function.</div>
+  <h3>Results, and the limits Mirhoseini flags herself</h3>
+  <table><tr><th>GPT-3.5</th><th>HotpotQA</th><th>HumanEval</th><th>WebShop score</th></tr><tr><td>ReAct</td><td>.32</td><td>56.9</td><td>53.8</td></tr><tr><td>Reflexion</td><td>.51</td><td>68.1</td><td>64.2</td></tr><tr><td>LATS</td><td>.71</td><td>83.8</td><td>75.9</td></tr></table>
+  <p>With GPT-4, LATS reached 92.7% HumanEval pass@1. On WebShop, 75.9 approaches the human-expert score of 82.1 — but human <em>success rate</em> was still 59.6% against LATS's 38.0%, so "near expert" needs care.</p>
+  <dl class="kv">
+    <dt>Compute</dt><dd>Every branch costs generation + environment interaction + evaluation + more generation. The paper doesn't characterise performance against cost.</dd>
+    <dt>Irreversible actions</dt><dd>Tree search wants to try A, B and C to see what happens. Fine in a maze or a sandbox. Not fine when A is "buy the flight", B is "transfer money", C is "email the customer". Production needs simulate → draft → score → approve → execute one.</dd>
+    <dt>Why UCT?</dt><dd>A student asks whether other bandit rules were tried. No — LATS establishes the framework; UCT is one engineering choice, not a proven optimum for LLM agents.</dd>
+  </dl>
+</section>
+
+<section id="c3-uct">
+  <span class="ts">Lecture 5 · 13:42–16:57</span>
+  <h2>UCT: value plus an exploration bonus</h2>
+  <p class="lead">Always picking the highest-scoring branch is greedy. You would never learn that the 0.6 branch leads to 0.95 while the 0.8 branch dead-ends.</p>
+  <div class="eq">UCT(s) = V(s) + w · √( ln N(parent) / N(s) )</div>
+  <p>How good this path looks, plus a bonus for paths you haven't visited much. An excellent node visited 100 times has a tiny bonus; a promising node visited once has a large one. The weight <em>w</em> sets how adventurous the search is. Adjust it below and see which child gets selected next:</p>
+  <figure class="fig">
+    <div class="ctl"><label>exploration weight w <input type="range" id="uctW" min="0" max="2" step="0.05" value="0.6"> <output id="uctWO">0.60</output></label><label>parent visits N(parent) <input type="range" id="uctN" min="5" max="200" step="5" value="30"> <output id="uctNO">30</output></label></div>
+    <div class="jury" id="uctCards"></div>
+    <figcaption id="uctCap"></figcaption>
+  </figure>
+</section>
+
+<section id="c3-sprint">
+  <span class="ts">Lecture 5 · 23:32–49:52</span>
+  <h2>SPRINT: the reasoning is a graph pretending to be a line</h2>
+  <p class="lead">A reasoning trace is sequential as text. Its dependencies usually aren't.</p>
+  <p>Autoregressive decoding emits S1 → S2 → S3 → S4 → S5 → S6. But if S2 and S3 only depend on S1, and S4 on S2, S5 on S3, the real structure is a DAG with two independent branches, and serial decoding hides work that could run at once. <mark>Token order is not dependency order.</mark> SPRINT trains a model to express its reasoning as plans with explicit dependencies, and an external runtime executes independent subtasks in parallel.</p>
+  <h3>How it runs — and what is <em>not</em> happening</h3>
+  <div class="flow"><span>Query</span><b>→</b><span>Planner (still autoregressive)</span><b>→</b><span>Plan_i: prompt 1, prompt 2, prompt 3</span><b>→</b><span class="pen">runtime launches Executors 1–3 concurrently</span><b>→</b><span>sync into running context</span><b>→</b><span>Planner again … final answer</span></div>
+  <p>The transformer is not generating multiple tokens at once. The planner is serial; an orchestrator sees several executor prompts and launches several model calls. Execution results return into the planner's full context, so it can revise the plan in the next round — rolling-horizon planning, not one-shot decomposition. SPRINT is a model <em>plus a runtime protocol</em>, not just a checkpoint.</p>
+  <h3>Critical path versus total work</h3>
+  <figure class="fig">
+    <div class="ctl"><label>longest subtask (tokens) <input type="range" id="spStrag" min="500" max="5000" step="100" value="1200"> <output id="spStragO">1,200</output></label></div>
+    <canvas id="sprintCanvas" width="860" height="250"></canvas>
+    <figcaption id="sprintCap"></figcaption>
+  </figure>
+  <p>Three lessons hide in that chart. <strong>Fewer sequential tokens ≠ fewer total tokens</strong>: the workers still generate everything, plus orchestration — faster is not cheaper. <strong>Stragglers</strong>: everyone waits for the slowest branch; the paper didn't analyse load balancing, and the heuristic is not to outsource trivial work. <strong>The dependency classifier is load-bearing</strong>: if it calls B independent of A when B needs A's answer, an executor runs without required information. Parallelism makes dependency errors dangerous.</p>
+  <h3>Training data and results</h3>
+  <div class="flow"><span>6,000 DeepSeek-R1 math traces</span><b>→</b><span>GPT-4o splits into steps, planning vs execution</span><b>→</b><span>GPT-4o-mini infers dependencies</span><b>→</b><span>build DAG, pack independent steps into stages</span><b>→</b><span>filter for correctness + parallelism</span><b>→</b><span>~1,700 tagged examples</span><b>→</b><span>SFT</span></div>
+  <table><tr><th>DeepSeek-R1-Distill-Qwen-7B</th><th>MATH500</th><th>seq. tokens</th><th>Countdown</th><th>GPQA Diamond</th></tr><tr><td>Base</td><td>89.1</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Reasoning fine-tuned (RFT)</td><td>91.0</td><td>2,880</td><td>84.9</td><td>50.5</td></tr><tr><td>SPRINT</td><td>92.5</td><td>2,440</td><td>85.9</td><td>51.0</td></tr></table>
+  <p>Designed for efficiency, it also improved accuracy — the lecturer's reading is that forcing an explicit split into planning, execution and independent subtasks improves the reasoning itself. Trained only on math, it transferred to Countdown and GPQA, cutting sequential tokens by up to 39% (long math), 45% (long GPQA) and 65% (long Countdown). It helps when a problem has <em>width</em>; <code>2x + 4 = 10</code> does not need a worker pool. When parallel branches disagree, nothing magical resolves it — both results land in context and the planner has to reason about the conflict.</p>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Where SPRINT could go next.</b> The lecturer suggests combining SPRINT's planner–executor structure with RL (for example GRPO, from lecture 6) instead of relying only on supervised fine-tuning.</div>
+</section>
+
+<section id="c3-swirl">
+  <span class="ts">Lecture 5 · 50:29–1:14:55</span>
+  <h2>SWiRL: train the next action, one step at a time</h2>
+  <p class="lead">A trajectory of six tool calls ends wrong. Which call ruined it? If it ends right, was every call good, or lucky?</p>
+  <p>That is long-horizon credit assignment, and ordinary prompt → response → reward RL doesn't address it. <em>Step-Wise Reinforcement Learning</em> does two things: it gives every action its own process reward, and it moves tool execution out of the RL loop.</p>
+  <h3>Stage 1 — collect trajectories with real tools, label every step</h3>
+  <div class="flow"><span>Gemma 2 + search / calculator</span><b>→</b><span>~50,000 HotpotQA and ~37,500 GSM8K trajectories</span><b>→</b><span class="pen">Gemini 1.5 Pro Thinking judges each action: reasonable?</span><b>→</b><span>optional outcome label on the whole trajectory</span></div>
+  <p>Why offline? Live tools time out, rate-limit, change answers and cost money; training wants reproducible high-throughput batches. So collect the tool interactions once, then optimise without re-running them.</p>
+  <h3>Process filter versus outcome filter</h3>
+  <p>Toggle the filter and see which of these trajectories survive. The question is "who is older, Glenn Hughes or Ross Lynch?"</p>
+  <div class="seg" role="tablist"><button class="on" data-sf="none">No filter</button><button data-sf="process">Process filter</button><button data-sf="outcome">Outcome filter</button><button data-sf="both">Both</button></div>
+  <div class="steps" id="swirlBox">
+    <div class="row" data-proc="1" data-out="1"><span>T1 &nbsp; search Hughes age ✓ → search Lynch age ✓ → compare ✓ → <b>Hughes</b> (correct)</span><span class="sc">kept</span></div>
+    <div class="row" data-proc="1" data-out="0"><span>T2 &nbsp; search Hughes age ✓ → search Lynch age ✓ → compare ✓ → <b>Lynch</b> (a bad document; wrong)</span><span class="sc">kept</span></div>
+    <div class="row" data-proc="0" data-out="1"><span>T3 &nbsp; search "rock bands" ✗ → calculator 2+2 ✗ → random page ✗ → <b>Hughes</b> (lucky; correct)</span><span class="sc">kept</span></div>
+    <div class="row" data-proc="0" data-out="0"><span>T4 &nbsp; search "Ross" ✗ → search "Ross" again ✗ → answer early ✗ → <b>Lynch</b> (wrong)</span><span class="sc">kept</span></div>
+  </div>
+  <p class="cap" id="swirlCap" style="max-width:760px">No filtering: all four trajectories train the model, including T3's lucky nonsense.</p>
+  <p>For supervised fine-tuning you want correct full demonstrations to imitate. But for SWiRL's step-wise RL, <mark>process-filtered data performed best — including trajectories whose final answer was wrong</mark>. T2's decisions were all sound; the search engine returned a bad page. A later failure doesn't invalidate an earlier good decision, and a correct outcome can contain poor intermediate behaviour that training would reinforce.</p>
+  <h3>Stage 2 — reward each next action against stored context</h3>
+  <div class="flow"><span>prompt</span><b>→</b><span>generate action 1</span><b>→</b><span class="pen">reward model scores it</span><b>→</b><span>prompt + stored action 1 + stored tool result</span><b>→</b><span>generate action 2</span><b>→</b><span class="pen">score</span><b>→</b><span>… final action</span></div>
+  <p>Previous tool responses come from the offline trajectory; the <em>new</em> action the policy produces is judged by the generative reward model. Objective: <code>J(θ) = E[R(a | s)]</code>. At deployment the real tools come back — <code>&lt;search_query&gt;</code> runs retrieval, <code>&lt;math_exp&gt;</code> runs SymPy, and the loop stops at <code>&lt;answer&gt;</code> or the call limit. Don't summarise SWiRL as "learns tool use without tools."</p>
+  <h3>Results and transfer</h3>
+  <p>Relative improvements over baseline: GSM8K +21.5%, HotpotQA +12.3%, CofCA +14.8%, MuSiQue +11.1%, BeerQA +15.3%; SWiRL variants beat the supervised fine-tuning baselines on all four QA datasets shown. The striking part is transfer: training on HotpotQA with search improved zero-shot GSM8K with a calculator by 16.9% relative, and the reverse by 9.2%. Different tools, so the model seems to be learning "decompose → find what's missing → invoke a tool → interpret → decide whether to continue", not search syntax.</p>
+  <div class="note"><b class="tag">Correction</b>"Process-filtered" means an LLM judge found every step reasonable in context — not formally correct. A reasonable-looking query can be ambiguous, malformed, or impossible in the real tool. And offline RL brings distribution shift: the new policy reaches states the recorded data never covered.</div>
+</section>
+
+<section id="c3-loop">
+  <span class="ts">Lecture 6 · 00:00–16:08</span>
+  <h2>Turning successes into training data</h2>
+  <p class="lead">One backward arrow on a slide is the whole lecture: from test-time back into fine-tuning.</p>
+  <div class="flow"><span>pre-training</span><b>→</b><span>fine-tuning</span><b>→</b><span>test-time: search, sample, verify</span><b>↩</b><span class="pen">successes become SFT data, preferences, rewards, RL trajectories</span><b>→</b><span>fine-tuning again</span></div>
+  <div class="two">
+    <div><h4>Test-time scaling</h4><p>Weights fixed. Spend more compute on this question: sample, search, reason longer, use critics. Pay for it on every request.</p></div>
+    <div><h4>Train-time scaling</h4><p>Generate experience, verify it, update the weights. A strategy that appeared 1 time in 20 might appear 10 times in 20 next version — fewer inference attempts needed.</p></div>
+  </div>
+  <p>o1 is the evidence both axes matter: OpenAI reported smooth gains with both RL training compute and inference-time thinking. The chess analogy: playing games is experience; if you never study them, next week you make the same mistakes. Two cautions from the lecturer — any specific train-vs-test efficiency plot is one setup, not a law; and seeing "wait, let me reconsider…" in an output is an observable pattern, not proof of an internal executive module. Whether RL creates new reasoning or makes a rare existing trajectory common is left open — deliberately.</p>
+  <div class="claim">You can only reinforce what you can discover and assign useful reward to. If the model never produces a useful trajectory, or the verifier gives no gradient, there is nothing to climb from.</div>
+</section>
+
+<section id="c3-star">
+  <span class="ts">Lecture 6 · 16:08–40:53</span>
+  <h2>STaR: bootstrap reasoning from your own answers</h2>
+  <p class="lead">Ten human-written rationales and ten thousand questions with answers only. Let the model write the rest.</p>
+  <p>Step through the loop. The detail everyone misses is in step 4.</p>
+  <div class="trace" id="starTrace">
+    <div class="show"><b>Seed</b>10 examples with reasoning + 10,000 questions with answers only. Base model M.</div>
+    <div class="t"><b>Generate</b>M writes rationale + answer for every question.</div>
+    <div class="o"><b>Filter</b>Answer checker: keep the rationale if the final answer matches. Wrong ones — discard? Not yet.</div>
+    <div class="a"><b>Rationalize</b>For failed questions, reveal the correct answer and ask: "given this is the answer, construct the reasoning that reaches it." Keep it if it lands on the answer.</div>
+    <div class="t"><b>Fine-tune</b>Train on all kept rationales <em>with the answer hints removed</em> — the model learns question → reasoning → answer as if it had found it alone. And retrain from the <em>original</em> base model each round, not from the previous iteration, to limit overfitting.</div>
+    <div class="o"><b>Repeat</b>M1 generates a better dataset → M2 → … until gains shrink.</div>
+  </div>
+  <div class="ctl"><button class="btn" id="starNext">Next step</button><button class="btn ghost" id="starReset">Restart</button><span class="beam-log" id="starLog">NeurIPS 2022, GPT-J 6B, arithmetic / CommonsenseQA / GSM8K.</span></div>
+  <p>Rationalization solves a real problem: suppose the model can solve only 20% of the dataset: without rationalization you only ever train on that 20%, and the hard remainder gives no signal. But knowing the destination makes it easy to invent a route that <em>sounds</em> sensible. STaR checks the final answer, not the steps — <mark>useful rationalization and post-hoc rationalization look identical to an outcome verifier</mark>. Lecture 3's ORM-vs-PRM problem, inside training data.</p>
+  <dl class="kv">
+    <dt>Is it RL?</dt><dd>The filtering approximates a policy-gradient objective (reward 1 if correct), but operationally it is generate → filter → SFT → repeat. "RL-like bootstrapping" is the right label.</dd>
+    <dt>Result</dt><dd>72.5% on CommonsenseQA against 73.0% for a fine-tuned model ~30× larger; strong arithmetic gains with some generalisation to longer digit lengths.</dd>
+    <dt>Plateau</dt><dd>Eventually the model keeps generating the same kinds of successes. The base model's reachable solution set and answer-only filtering are the ceiling. V-STaR adds a verifier; Quiet-STaR pushes reasoning toward latent representations.</dd>
+    <dt>The deeper question</dt><dd>Amplifying a strategy from 1-in-100 to 60-in-100 is plausible. Creating a strategy that never appears even in enormous sampling is much harder to establish. The lecture does not claim unlimited recursive self-improvement.</dd>
+  </dl>
+</section>
+
+<section id="c3-grpo">
+  <span class="ts">Lecture 6 · 40:53–53:06</span>
+  <h2>DeepSeekMath and GRPO: learning by comparing attempts</h2>
+  <p class="lead">It was never "take any 7B model, run GRPO, get a genius." Capability came first.</p>
+  <div class="flow"><span>DeepSeek-Coder-Base-v1.5 7B</span><b>→</b><span class="pen">continue pretraining on 120B math tokens from Common Crawl, mixed with language and code data</span><b>→</b><span>instruction tuning</span><b>→</b><span>GRPO</span><b>→</b><span>DeepSeekMath-RL 7B: 46.8% → 51.7% on MATH</span></div>
+  <p>Starting from a code model matters: code and math share precise syntax, composition, long dependencies and checkable results. And the data pipeline matters: carefully filtered web math beat arXiv-heavy corpora in ablations. <mark>RL cannot substitute for missing underlying knowledge.</mark> It needs something worth reinforcing.</p>
+  <h3>The group is the baseline</h3>
+  <p>PPO needs a critic to say what reward was <em>expected</em>, so a 0.8 can be read as great (expected 0.2) or nothing (expected 0.79). GRPO drops the critic: sample several answers to the same prompt and compare each to its siblings. Flip the rewards below.</p>
+  <figure class="fig">
+    <div class="ctl" id="grpoBtns"></div>
+    <div class="jury" id="grpoCards"></div>
+    <figcaption id="grpoCap"></figcaption>
+  </figure>
+  <div class="eq">advantage_i = (r_i − mean(r)) / std(r)</div>
+  <p>Set all four to ✓ or all four to ✗ and the advantages vanish: everyone equals the mean, there is no relative signal. <mark>Group-relative RL lives on problems near the capability frontier</mark> — not impossible, not trivial. Removing the critic saves substantial memory (the slide's "50%" is a rough system intuition, not a guarantee), but it does not remove compute: you still need several generations per prompt.</p>
+  <h3>Majority@K improved. Pass@K did not.</h3>
+  <p>The most important result in the lecture. DeepSeekMath measured both after RL: majority vote over K samples got better; whether <em>any</em> of K samples was correct did not. Six outputs A, A, A, B, C*, D: pass@6 succeeds because C* exists, majority@6 fails because A wins. RL moved the distribution so the right answer wins the vote more often — it made rare correct behaviour common, rather than making unsolvable problems solvable. The authors read it as improved consistency, not expanded capability. Not a theorem, but a striking clue about what RL does.</p>
+</section>
+
+<section id="c3-dapo">
+  <span class="ts">Lecture 6 · 53:06–63:12</span>
+  <h2>DAPO: the algorithm name tells you almost nothing</h2>
+  <p class="lead">Naïve GRPO on Qwen2.5-32B scored about 30 on AIME 2024. DeepSeek's reference for the same base was around 47. Something was missing. DAPO's step-by-step ablation adds five changes: overlong filtering (30 → 36), Clip-Higher (38), soft overlong punishment (41), token-level loss (42) and dynamic sampling (50). Overlong filtering and dynamic sampling give the biggest jumps.</p>
+  <figure class="fig"><canvas id="dapoCanvas" width="860" height="260"></canvas><figcaption>AIME 2024 avg@32, cumulative. Each bar adds one mechanism to the previous setup. The final paper (NeurIPS 2025) reports the same 30 → 50.</figcaption></figure>
+  <dl class="kv">
+    <dt>Clip-Higher</dt><dd>PPO-style clipping bounds the policy ratio symmetrically. That starves rare exploratory tokens: with a +20% ceiling a 0.01-probability action can only reach 0.012, while a 0.9 token stays dominant. Entropy collapses onto one reasoning style. DAPO decouples ε_low and ε_high, giving low-probability positive-advantage actions room to grow. Try it below.</dd>
+    <dt>Dynamic Sampling</dt><dd>Late in training many prompts have all 64 samples correct — advantage zero, gradient zero, compute wasted. Same for all-wrong. Oversample, discard groups with 0 or G correct, train only on mixed ones: <code>0 &lt; #correct &lt; G</code>. Basketball: the 45/100 drill teaches; the 100/100 layup and the 0/100 full-court shot don't. This is a curriculum — useful, not neutral: it deliberately learns less from the hardest failures.</dd>
+    <dt>Token-level loss</dt><dd>Averaging inside each response then across responses gives a 200-token answer and a 20,000-token answer the same weight, so each token in a long trace barely matters. Aggregate at the token level across the batch.</dd>
+    <dt>Soft overlong punishment</dt><dd>A trace truncated at the context limit shouldn't get a cliff-edge terrible reward; that's noise. Ramp a penalty over the last 4,096 tokens of a 20,480 budget instead.</dd>
+  </dl>
+  <figure class="fig">
+    <div class="ctl"><label>clip ε <input type="range" id="clipE" min="0.05" max="0.6" step="0.01" value="0.2"> <output id="clipEO">0.20</output></label></div>
+    <div class="jury" id="clipCards"></div>
+    <figcaption>Maximum probability an action can reach in one update under symmetric clipping, ratio ≤ 1 + ε. The rare token's absolute headroom is tiny; the dominant one's is huge. Clip-Higher raises ε_high so the 0.01 token can actually be explored.</figcaption>
+  </figure>
+  <div class="claim">"We used GRPO" tells you almost nothing about whether you reproduced a good reasoning model. Clipping, sampling, sequence weighting and length handling took the same base from 30 to 50. The training system produced the result, not the algorithm's name.</div>
+  <p>Two more DAPO observations: training reward correlated weakly with validation accuracy — overfitting to the reward; and excessively long outputs degraded into repetition and loops. Longer reasoning is not automatically better, and entropy is a diagnostic, not an intelligence meter.</p>
+  <h3>STaR vs GRPO vs DAPO, and SFT vs RL</h3>
+  <table><tr><th>Method</th><th>Main idea</th><th>Best fit when</th></tr><tr><td>STaR</td><td>Generate rationales, filter by answer, SFT, repeat</td><td>Many questions + answers, few rationales</td></tr><tr><td>GRPO</td><td>Online RL with group-relative advantages</td><td>You can sample online and score automatically</td></tr><tr><td>DAPO</td><td>Stabilise long-reasoning GRPO at scale</td><td>GRPO collapses or wastes compute on a big run</td></tr></table>
+  <p>If you already own millions of excellent demonstrations, plain SFT may be easier. RL wins when examples are expensive but outcomes are cheaply verifiable — math answers, tests, game scores, proof checkers. The bottleneck moves from "can humans write the demonstrations?" to "can we construct a trustworthy reward?"</p>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>The cost of filtering.</b> Dropping all-wrong groups makes each gradient step count, but it also means the model never learns directly from its hardest failures. The lecture lists this as an open problem.</div>
+</section>
+
+<section id="c3-open">
+  <span class="ts">Lecture 6 · 63:12–72:38</span>
+  <h2>The open questions</h2>
+  <dl class="kv">
+    <dt>New capability or amplified capability?</dt><dd>DeepSeekMath: Maj@K up, Pass@K flat — RL made known behaviour reliable. DAPO: reflective "wait, that's not right" behaviour appeared during training. A new textual pattern after RL is not proof of a new algorithm; it may be a previously very-low-probability trajectory made common. Unresolved.</dd>
+    <dt>Why are we so bad at learning from failures?</dt><dd>Correct → train, wrong → discard throws away a trace that was right until step 9. Process rewards, step-level supervision and SWiRL are all attempts to keep that information.</dd>
+    <dt>What if the reward is noisy?</dt><dd>RL is powerful because it optimises the reward aggressively. If reward ≈ goal, good. If it only partly matches, you get reward hacking. DeepSeekMath itself warns a noisy reward model can prevent RL from improving fundamental capability.</dd>
+    <dt>What limits train-time scaling?</dt><dd>Three things at once: <strong>capability</strong> (can the base model produce anything useful?), <strong>signal</strong> (do sampled tasks vary enough to hill-climb?), <strong>verifier</strong> (can you tell useful from useless?). Lose any one and training stalls or optimises the wrong thing. Missing chemistry knowledge is not fixed by rewarding random attempts — you need data, retrieval, tools or a teacher first.</dd>
+  </dl>
+</section>
+
+<section id="c3-spine">
+  <h2>How everything connects</h2>
+  <p class="lead">Lecture 5 organises a trajectory; lecture 6 trains on it. Together they make "self-improving" literal.</p>
+  <pre class="dia">LONG-HORIZON AGENT — three bottlenecks         TRAIN-TIME SCALING — one evolution
+──────────────────────────────────────         ──────────────────────────────────
+which path?      → LATS   (search)              STaR   keep rare good reasoning, imitate it
+what in parallel?→ SPRINT (scheduling)          GRPO   reinforce good samples, suppress bad
+better actions?  → SWiRL  (learning)            DAPO   fix exploration, sampling, length, noise
+
+                 ┌──────────────────────────────────────────────┐
+                 │ search finds good behaviour                  │
+                 │ verification recognises it                   │
+                 │ RL / SFT trains it into the model            │
+                 │ the improved model searches again            │
+                 └──────────────────────────────────────────────┘
+       needs: base capability × reward variation × trustworthy verifier</pre>
+  <div class="claim">Are we creating new intelligence with RL, or taking intelligence hidden inside the pretrained model and making it easier to access? Six lectures in, the course is honest that nobody fully knows — and that the answer depends on the verifier.</div>
+</section>
+
+<section id="c3-redpen">
+  <h2>Where the lectures were wrong, dated, or overstated</h2>
+  <table>
+    <tr><th>Lecture says</th><th>Reliable information</th><th></th></tr>
+    <tr><td>DeepSeekMath-RL 7B: 51.7% on AIME 2024 (opening slide)</td><td>51.7% is on <strong>MATH</strong> (46.8 → 51.7; 60.9 with self-consistency@64). DAPO's 50 is the AIME number. The slide mixes benchmarks.</td><td class="x">Wrong</td></tr>
+    <tr><td>GPT-3.5 (huge) ≈ 5% AIME vs tiny models</td><td>No published GPT-3.5 parameter count; not a controlled comparison</td><td class="x">Not solid</td></tr>
+    <tr><td>GRPO saves 50% memory</td><td>Removing the critic substantially reduces memory; the exact share depends on sharding, reference model, optimiser, framework</td><td class="x">Too neat</td></tr>
+    <tr><td>RL ≈ 1% → 5% of frontier training; Grok 4 ≈ 50%</td><td>Informal Q&amp;A estimates; no audited breakdown. Keep "RL is a growing share", drop the numbers</td><td class="x">Unverified</td></tr>
+    <tr><td>RL produces emergent self-correction</td><td>Behaviour and its frequency clearly change; "fundamentally new algorithm" is not established (Maj@K vs Pass@K)</td><td class="x">Open</td></tr>
+    <tr><td>SPRINT reduces inference time</td><td>The measured metric is sequential tokens; wall-clock latency was left as a limitation and depends on scheduling, stragglers, sync</td><td class="x">Stronger than measured</td></tr>
+    <tr><td>Fewer sequential tokens = more efficient</td><td>Critical-path tokens, not total tokens; parallel runs can cost the same or more</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>LATS near human-level on WebShop</td><td>Score 75.9 vs 82.1, but success rate 38.0% vs 59.6%</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>LATS shows search is the way</td><td>Specific environments, models, evaluators, reversible actions; not "every agent should run MCTS"</td><td class="x">Setting-specific</td></tr>
+    <tr><td>SWiRL process filtering removes bad steps</td><td>An LLM judge (Gemini 1.5 Pro Thinking) rated steps reasonable — not formal correctness</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>SPRINT / SWiRL / DAPO are fresh preprints</td><td>Since published: SPRINT NeurIPS 2025, SWiRL COLM 2025, DAPO NeurIPS 2025</td><td class="x">Dated</td></tr>
+    <tr><td>Five readings for lecture 5</td><td>Only LATS, SPRINT, SWiRL are taught; ADaPT and <em>Wider or Deeper?</em> are not developed in the video</td><td class="x">Scope</td></tr>
+  </table>
+  <h3>And what checked out</h3>
+  <table>
+    <tr><th>Claim</th><th>Source</th><th></th></tr>
+    <tr><td>LATS = reason + act + observe + tree search; .71 HotpotQA, 83.8 HumanEval, 75.9 WebShop vs ReAct</td><td>Zhou et al., ICML 2024</td><td class="v">Supported</td></tr>
+    <tr><td>SPRINT from R1 traces via GPT-4o / GPT-4o-mini; 89.1 → 92.5 MATH500 with fewer sequential tokens; OOD transfer</td><td>NeurIPS 2025</td><td class="v">Supported</td></tr>
+    <tr><td>SWiRL: offline step-wise RL, no golden labels in the reward, process-filtered best, cross-tool transfer</td><td>COLM 2025</td><td class="v">Supported</td></tr>
+    <tr><td>o1 scales with RL compute and inference compute</td><td>OpenAI</td><td class="v">Supported</td></tr>
+    <tr><td>STaR bootstrap + rationalization; 72.5% vs 73.0% for a 30× larger model</td><td>Zelikman et al., NeurIPS 2022</td><td class="v">Supported</td></tr>
+    <tr><td>120B math tokens; GRPO drops the critic; Maj@K up, Pass@K flat</td><td>DeepSeekMath</td><td class="v">Supported</td></tr>
+    <tr><td>Naïve GRPO 30 → DAPO 50 on AIME; Clip-Higher, Dynamic Sampling, token-level loss, overlong shaping</td><td>DAPO, NeurIPS 2025</td><td class="v">Supported</td></tr>
+  </table>
+</section>
+
+<section id="c3-remember">
+  <h2>Remember these</h2>
+  <ol class="takeaways">
+    <li>Planning is not a checklist. It is repeatedly deciding what to do next as observations change the state.</li>
+    <li>LATS, SPRINT and SWiRL solve different problems: which path, what in parallel, which action.</li>
+    <li>LATS = ReAct + tree search + value estimates + exploration/exploitation + reflection.</li>
+    <li>UCT = estimated value + exploration bonus. It optimises perfectly around a bad value function.</li>
+    <li>Self-consistency is agreement, not truth. An LLM judge is an opinion.</li>
+    <li>Tree search needs cheap, reversible actions. Purchases, emails and deletes need simulation or approval.</li>
+    <li>A reasoning trace is a DAG pretending to be a line. Token order ≠ dependency order.</li>
+    <li>SPRINT's parallelism is an external runtime launching model calls, not parallel token decoding.</li>
+    <li>Fewer sequential tokens ≠ fewer total tokens. Faster is not cheaper.</li>
+    <li>Stragglers and wrong dependency inference are the price of parallelism.</li>
+    <li>SWiRL = process reward on every action, tool execution moved out of the RL loop, real tools back at deployment.</li>
+    <li>Process-good and outcome-good differ. For step-wise RL, process-filtered data beat correct-outcome data.</li>
+    <li>Cross-tool transfer suggests the model learns a decomposition habit, not tool syntax.</li>
+    <li>Test-time scaling spends compute per answer; train-time scaling changes the weights.</li>
+    <li>The loop: generate → verify → learn → generate again.</li>
+    <li>STaR turns answer labels into reasoning data; rationalization can produce post-hoc stories the answer checker can't detect.</li>
+    <li>DeepSeekMath was code init + 120B math tokens + SFT + GRPO. RL doesn't create missing knowledge.</li>
+    <li>GRPO: the sibling group is the baseline. No critic, but still many generations.</li>
+    <li>All-correct and all-wrong groups give zero gradient. RL lives at the capability frontier.</li>
+    <li>Maj@K up, Pass@K flat: RL made rare success common, not new problems solvable — in that experiment.</li>
+    <li>DAPO: Clip-Higher, Dynamic Sampling, token-level loss, soft overlong punishment took 30 → 50.</li>
+    <li>The training system, not the algorithm's name, produces the result.</li>
+    <li>High training reward ≠ held-out accuracy. Longer ≠ better. Entropy is a diagnostic.</li>
+    <li>Train-time self-improvement needs base capability, reward variation and a trustworthy verifier, all at once.</li>
+    <li>The biggest factual fix: DeepSeekMath 51.7% is MATH, not AIME.</li>
+  </ol>
+</section>
+
+<section id="c3-quiz">
+  <h2>Check yourself</h2>
+  <details><summary>Your agent must book flights, transfer money and email a client. Can you run LATS over those actions?</summary><p>Not directly — tree search wants to try branches to see what happens, and those actions are irreversible. You'd need a simulator, drafts that get scored, human approval, or rollback, then execute a single chosen branch.</p></details>
+  <details><summary>On long maths traces SPRINT cut sequential tokens by 39% (about 15% across MATH500 overall). Did it cut cost by 39%?</summary><p>No. Sequential tokens measure the critical path; the workers still generate all their tokens plus orchestration overhead. Latency can fall while total compute stays flat or rises. And wall-clock latency itself wasn't measured — stragglers and sync can eat the gain.</p></details>
+  <details><summary>A SWiRL trajectory made three sensible tool calls and returned the wrong answer because a search result was bad. Keep it or discard it for step-wise RL?</summary><p>Keep it. Process filtering judges each decision in context; the decisions were sound and the failure came later. The paper's best RL results used process-filtered data regardless of final correctness. For SFT you'd want correct demonstrations instead.</p></details>
+  <details><summary>Why does STaR retrain from the original base model each iteration, and why remove the answer hint?</summary><p>Retraining from base limits overfitting across rounds. Removing the hint means the model learns question → reasoning → answer as if it had discovered the path itself, so at test time it doesn't expect to be told the answer.</p></details>
+  <details><summary>GRPO rewards for four samples are [1, 1, 1, 1]. What is the gradient, and what does DAPO do about it?</summary><p>Advantages are all zero — every sample equals the group mean — so there is no signal and the compute is wasted. Dynamic Sampling discards all-correct and all-wrong groups and trains only on mixed ones.</p></details>
+  <details><summary>After RL, majority@K rose and pass@K stayed flat. What does that say about what RL did?</summary><p>It reshaped the distribution so the correct answer wins the vote more often, without adding correct answers to the candidate set — rare success became common, unsolvable problems stayed unsolvable. Consistency, not expanded capability, in that experiment.</p></details>
+  <details><summary>A token has probability 0.01 and a positive advantage. Under symmetric clipping with ε = 0.2, what can it reach in one update, and why is that a problem?</summary><p>At most 0.012 — an absolute gain of 0.002 — while a 0.9 token can move a lot. Rare exploratory behaviour never gets room to grow, so entropy collapses onto the dominant style. Clip-Higher raises ε_high to fix it.</p></details>
+  <details><summary>Name the three things a train-time self-improvement loop needs simultaneously.</summary><p>Base capability (something useful to reinforce), training signal (reward variation across samples), and a trustworthy verifier (to tell useful from useless). Lose one and training stalls or optimises the wrong thing.</p></details>
+</section>
+<section id="c3-sources">
+  <h2>Papers &amp; sources</h2>
+  <p class="lead">The lectures and papers this chapter draws on. Links open the original.</p>
+  <h3>Course</h3>
+  <ul class="srcs">
+    <li><a href="https://www.youtube.com/watch?v=Ml_fp9XkB8Y" target="_blank" rel="noopener">Lecture 5 video: Planning and Multi-Step Reasoning (Stanford Online)</a></li>
+    <li><a href="https://www.youtube.com/watch?v=yVnmHSAy3ck" target="_blank" rel="noopener">Lecture 6 video: Train-Time Scaling / Scaling RL (Stanford Online)</a></li>
+  </ul>
+  <h3>Papers and posts</h3>
+  <ul class="srcs">
+    <li><a href="https://arxiv.org/abs/2310.04406" target="_blank" rel="noopener">Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models (LATS)</a></li>
+    <li><a href="https://lapisrocks.github.io/LanguageAgentTreeSearch/" target="_blank" rel="noopener">LATS official code repository</a></li>
+    <li><a href="https://arxiv.org/abs/2506.05745" target="_blank" rel="noopener">SPRINT: Enabling Interleaved Planning and Parallelized Execution in Reasoning Models</a></li>
+    <li><a href="https://arxiv.org/abs/2504.04736" target="_blank" rel="noopener">Synthetic Data Generation &amp; Multi-Step RL for Reasoning &amp; Tool Use (SWiRL)</a></li>
+    <li><a href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener">STaR: Bootstrapping Reasoning With Reasoning</a></li>
+    <li><a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models (GRPO)</a></li>
+    <li><a href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener">DAPO: An Open-Source LLM Reinforcement Learning System at Scale</a></li>
+    <li><a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener">Learning to Reason with LLMs (OpenAI o1)</a></li>
+  </ul>
+</section>
+</article>
+</main>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

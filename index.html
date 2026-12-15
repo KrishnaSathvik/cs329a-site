@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS329A Study Guide: Self-Improving AI Agents, Visualized</title>
+<meta name="description" content="Unofficial interactive study guide to all 9 lectures of Stanford CS329A: test-time compute, verifiers, RL, search and agent evaluation, explained visually.">
+<link rel="alternate" type="text/plain" href="https://cs329a.codebykrishna.com/llms.txt" title="llms.txt">
+<link rel="canonical" href="https://cs329a.codebykrishna.com/">
+<meta name="author" content="Krishna">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F4F5F0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS329A Study Guide">
+<meta property="og:title" content="CS329A Study Guide: Self-Improving AI Agents, Visualized">
+<meta property="og:description" content="Unofficial interactive study guide to all 9 lectures of Stanford CS329A: test-time compute, verifiers, RL, search and agent evaluation, explained visually.">
+<meta property="og:url" content="https://cs329a.codebykrishna.com/">
+<meta property="og:image" content="https://cs329a.codebykrishna.com/og/c0.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CS329A Study Guide: Self-Improving AI Agents, Visualized">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS329A Study Guide: Self-Improving AI Agents, Visualized">
+<meta name="twitter:description" content="Unofficial interactive study guide to all 9 lectures of Stanford CS329A: test-time compute, verifiers, RL, search and agent evaluation, explained visually.">
+<meta name="twitter:image" content="https://cs329a.codebykrishna.com/og/c0.png">
+<meta name="twitter:image:alt" content="CS329A Study Guide: Self-Improving AI Agents, Visualized">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "CS329A Study Guide: Self-Improving AI Agents, Visualized", "headline": "CS329A Study Guide: Self-Improving AI Agents, Visualized", "description": "Unofficial interactive study guide to all 9 lectures of Stanford CS329A: test-time compute, verifiers, RL, search and agent evaluation, explained visually.", "url": "https://cs329a.codebykrishna.com/", "inLanguage": "en", "learningResourceType": "Study guide", "educationalLevel": "Beginner to intermediate", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "publisher": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "image": "https://cs329a.codebykrishna.com/og/c0.png", "about": [{"@type": "Thing", "name": "Self-improving AI agents"}, {"@type": "Thing", "name": "Stanford CS329A"}], "isPartOf": {"@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/"}, "hasPart": [{"@type": "LearningResource", "name": "Test-Time Compute & pass@k Explained, Interactively", "url": "https://cs329a.codebykrishna.com/lectures-1-2"}, {"@type": "LearningResource", "name": "Reward Models Explained: PRM vs ORM, ReAct, RLEF", "url": "https://cs329a.codebykrishna.com/lectures-3-4"}, {"@type": "LearningResource", "name": "GRPO, DAPO & LATS Explained Visually | CS329A", "url": "https://cs329a.codebykrishna.com/lectures-5-6"}, {"@type": "LearningResource", "name": "METR Time Horizons & AI Agent Evaluation Explained", "url": "https://cs329a.codebykrishna.com/lectures-7-8"}, {"@type": "LearningResource", "name": "Open Problems in Self-Improving AI Agents | CS329A", "url": "https://cs329a.codebykrishna.com/lecture-9-part-10"}, {"@type": "LearningResource", "name": "Self-Improving AI Agents Glossary & Formula Sheet", "url": "https://cs329a.codebykrishna.com/reference"}]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/", "description": "Unofficial interactive study guide to all 9 lectures of Stanford CS329A: test-time compute, verifiers, RL, search and agent evaluation, explained visually.", "inLanguage": "en", "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}}]</script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>CS329A <em>Study Guide</em></span></a>
+    <nav class="tb-nav" aria-label="Chapters"><a href="/" data-ch="c0" class="on" aria-current="page">Start here</a><a href="/lectures-1-2" data-ch="c1">Lectures 1–2</a><a href="/lectures-3-4" data-ch="c2">Lectures 3–4</a><a href="/lectures-5-6" data-ch="c3">Lectures 5–6</a><a href="/lectures-7-8" data-ch="c4">Lectures 7–8</a><a href="/lecture-9-part-10" data-ch="c5">Lecture 9 + Part 10</a><a href="/reference" data-ch="c6">Reference</a></nav>
+    <button class="tb-btn" type="button" aria-expanded="false" aria-controls="msheet"><span class="lg">Sections</span><span class="sm">Menu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <i class="tb-prog"></i>
+</header>
+<div class="page">
+<nav class="rail" aria-label="Chapters and sections">
+  <a class="course" href="/" style="text-decoration:none;color:inherit;display:block">CS329A Study Guide<small>Self-Improving AI Agents · unofficial guide to the Autumn 2025 lectures</small></a>
+  <ul class="chapters" id="chapters">
+    <li class="cur"><a href="/" data-ch="c0" class="on" aria-current="page"><b>Start here</b>Overview, basics, videos</a>
+<ol class="toc on" data-for="c0">
+    <li><a href="#c0-start">Who this is for</a></li>
+    <li><a href="#c0-basics">Six ideas everything builds on</a></li>
+    <li><a href="#c0-chapters">The chapters</a></li>
+    <li><a href="#c0-map">Course map</a></li>
+    <li><a href="#c0-videos">Watch the lectures</a></li>
+    <li><a href="#c0-about">About this guide</a></li>
+  </ol>
+    </li>
+    <li><a href="/lectures-1-2" data-ch="c1"><b>Lectures 1–2</b>How models learn to think longer</a></li>
+    <li><a href="/lectures-3-4" data-ch="c2"><b>Lectures 3–4</b>Checking answers, using feedback</a></li>
+    <li><a href="/lectures-5-6" data-ch="c3"><b>Lectures 5–6</b>Planning, learning from success</a></li>
+    <li><a href="/lectures-7-8" data-ch="c4"><b>Lectures 7–8</b>Searching wide, measuring agents</a></li>
+    <li><a href="/lecture-9-part-10" data-ch="c5"><b>Lecture 9 + Part 10</b>Open problems, running agents</a></li>
+    <li><a href="/reference" data-ch="c6"><b>Reference</b>Course map, glossary, formulas</a></li>
+  </ul>
+  <div class="qscore" id="qscore" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+<main>
+<article class="chapter on" id="c0"><section class="hero" id="c0-top">
+  <div class="kicker">Unofficial study guide · Stanford CS329A · Autumn 2025 lectures</div>
+  <h1>Self-improving AI agents, explained visually</h1>
+  <p class="sub">How does an AI model get better at hard problems after it has been trained? By thinking longer, checking its own answers, learning from what worked, and planning ahead. This guide walks through all nine lectures of Stanford's CS329A course with plain explanations, charts you can play with, and the real numbers.</p>
+  
+  <div class="cta"><a class="btn-main" href="/lectures-1-2">Start with lectures 1–2 →</a><a class="btn-alt" href="#c0-map">See the course map</a></div>
+  <div class="readmeta"><span>5 chapters</span><span>9 lectures, with video</span><span>66 glossary terms</span><span>free</span></div>
+</section>
+
+<section id="c0-start">
+  <h2>Who this is for</h2>
+  <p class="lead">Anyone who has used ChatGPT, Claude or Gemini and wants to understand how reasoning models and AI agents actually improve.</p>
+  <dl class="kv">
+    <dt>Background</dt><dd>No machine learning background needed. If percentages make sense to you, the maths will too. The six ideas below cover everything the chapters assume.</dd>
+    <dt>Time</dt><dd>About 30–45 minutes per chapter if you try the interactive figures.</dd>
+    <dt>How to read it</dt><dd>Go in order. Each chapter ends with "Remember these" and "Check yourself" questions you can mark as you go.</dd>
+    <dt>Watch as you read</dt><dd>Every lecture timestamp has a ▶ button. Tap it to watch that exact part of the lecture right here on the page.</dd>
+  </dl>
+</section>
+
+<section id="c0-basics">
+  <h2>Six ideas everything builds on</h2>
+  <p class="lead">If you know these, you can follow every chapter.</p>
+  <dl class="basics">
+    <div><dt>Model and weights</dt><dd>A language model is a program trained on huge amounts of text to predict what comes next. What it learned is stored in its <b>weights</b>: billions of numbers set during training.</dd></div>
+    <div><dt>Token</dt><dd>A small piece of text, roughly three quarters of a word. Models read and write one token at a time, so "thinking longer" means writing more tokens before answering.</dd></div>
+    <div><dt>Sampling</dt><dd>A model picks each next token with some randomness, so the same question can get different answers. That randomness is why "try many times and keep the best" works.</dd></div>
+    <div><dt>Training and fine-tuning</dt><dd>Training sets the weights from scratch. Fine-tuning adjusts them further on a smaller set of examples chosen for one job.</dd></div>
+    <div><dt>Reward</dt><dd>A score for how good an answer was. It can come from a test that passes or fails, from another model acting as a checker, or from a person.</dd></div>
+    <div><dt>Reinforcement learning</dt><dd>Training by trial and reward: the model tries things, and its weights are nudged toward whatever scored higher. The model's way of choosing what to do next is called its <b>policy</b>.</dd></div>
+  </dl>
+</section>
+
+<section id="c0-chapters">
+  <h2>The chapters</h2>
+  <p class="lead">Two lectures per chapter, in the order the course teaches them.</p>
+  <div class="chgrid"><a class="chcard" href="/lectures-1-2"><span class="n">Lectures 1–2</span><b>How models learn to think longer</b><span class="d">Why sampling a model many times works, the pass@k math, the generation–verification gap and Archon. CS329A lectures 1–2 with interactive charts.</span><span class="go">Open →</span></a><a class="chcard" href="/lectures-3-4"><span class="n">Lectures 3–4</span><b>Checking answers, using feedback</b><span class="d">Outcome vs process reward models, Math-Shepherd, WEAVER, ReAct, RLEF and Constitutional AI, with simulations you can run. CS329A lectures 3–4.</span><span class="go">Open →</span></a><a class="chcard" href="/lectures-5-6"><span class="n">Lectures 5–6</span><b>Planning, learning from success</b><span class="d">How agents plan (LATS tree search, SPRINT, SWiRL) and learn from success (STaR, GRPO, DAPO). Interactive guide to CS329A lectures 5–6.</span><span class="go">Open →</span></a><a class="chcard" href="/lectures-7-8"><span class="n">Lectures 7–8</span><b>Searching wide, measuring agents</b><span class="d">AlphaCode, Search-o1 and deep research agents, then how to measure agents: METR time horizons, 50% vs 80% reliability, GDPval. CS329A lectures 7–8.</span><span class="go">Open →</span></a><a class="chcard" href="/lecture-9-part-10"><span class="n">Lecture 9 + Part 10</span><b>Open problems, running agents</b><span class="d">Diversity collapse, verifier limits, self-made curricula, intelligence per watt and agent memory, plus a proposed part on running agents in production.</span><span class="go">Open →</span></a><a class="chcard" href="/reference"><span class="n">Reference</span><b>Course map, glossary, formulas</b><span class="d">66 terms from GRPO to WEAVER defined in plain English, 12 key formulas, and a map of all 9 CS329A lectures. Search the glossary by keyword.</span><span class="go">Open →</span></a></div>
+</section>
+
+<section id="c0-map">
+  <h2>Course map</h2>
+  <p class="lead">Each part removes one bottleneck, and the next one becomes visible. Click any stop to open it.</p>
+  <ol class="cmap">
+    <li><a href="/lectures-1-2"><span class="n">Part I · L1</span><b>How we got here</b>Scaling, few-shot, chain of thought, post-training, reasoning models.</a><i>bottleneck: one answer, one try</i></li>
+    <li><a href="/lectures-1-2"><span class="n">Part II · L2</span><b>Test-time compute</b>Sample many times; coverage rises as pass@k.</a><i>bottleneck: which answer is right?</i></li>
+    <li><a href="/lectures-3-4"><span class="n">Part III · L3</span><b>Robust verification</b>Outcome and process verifiers, Math-Shepherd, WEAVER.</a><i>bottleneck: the world's feedback</i></li>
+    <li><a href="/lectures-3-4"><span class="n">Part IV · L4</span><b>Feedback</b>ReAct, execution feedback (RLEF), Constitutional AI.</a><i>bottleneck: which path to explore</i></li>
+    <li><a href="/lectures-5-6"><span class="n">Part V · L5</span><b>Planning</b>LATS tree search, SPRINT parallel plans, SWiRL step-wise RL.</a><i>bottleneck: wins vanish after inference</i></li>
+    <li><a href="/lectures-5-6"><span class="n">Part VI · L6</span><b>Train-time scaling</b>STaR, GRPO, DAPO: successes become the next model.</a><i>bottleneck: knowledge outside the weights</i></li>
+    <li><a href="/lectures-7-8"><span class="n">Part VII · L7</span><b>Search &amp; deep research</b>AlphaCode, 10@k, agentic RAG, Search-o1.</a><i>bottleneck: does any of it work?</i></li>
+    <li><a href="/lectures-7-8"><span class="n">Part VIII · L8</span><b>Evaluating agents</b>METR horizons, 50% vs 80%, GDPval, DeepScholar.</a><i>bottleneck: the loop's own limits</i></li>
+    <li><a href="/lecture-9-part-10"><span class="n">Part IX · L9</span><b>Future research</b>Diversity, verifiers, curricula, intelligence per watt, memory.</a><i>bottleneck: running it safely, for real</i></li>
+    <li class="prop"><a href="/lecture-9-part-10"><span class="n">Part 10 · proposed</span><b>Running agents in practice</b>Memory, durable state, permissions, observability. Not a Stanford lecture.</a></li>
+  </ol>
+</section>
+
+<section id="c0-videos">
+  <h2>Watch the lectures</h2>
+  <p class="lead">All nine lectures are free on Stanford Online's YouTube channel. Open any of them to play it there.</p>
+  <ul class="vlist"><li><button type="button" class="tsplay big" data-v="1" data-t="0">▶ Lecture 1</button><span>Course Overview</span></li><li><button type="button" class="tsplay big" data-v="2" data-t="0">▶ Lecture 2</button><span>Test-Time Compute Scaling</span></li><li><button type="button" class="tsplay big" data-v="3" data-t="0">▶ Lecture 3</button><span>Robust Verification</span></li><li><button type="button" class="tsplay big" data-v="4" data-t="0">▶ Lecture 4</button><span>Learning from Feedback with Tools/Code</span></li><li><button type="button" class="tsplay big" data-v="5" data-t="0">▶ Lecture 5</button><span>Planning and Multi-Step Reasoning</span></li><li><button type="button" class="tsplay big" data-v="6" data-t="0">▶ Lecture 6</button><span>Train-Time Scaling / Scaling RL</span></li><li><button type="button" class="tsplay big" data-v="7" data-t="0">▶ Lecture 7</button><span>Self-Improvement and Deep Research Agents</span></li><li><button type="button" class="tsplay big" data-v="8" data-t="0">▶ Lecture 8</button><span>Agentic Evaluations and Long-Horizon Tasks</span></li><li><button type="button" class="tsplay big" data-v="9" data-t="0">▶ Lecture 9</button><span>Future Research Areas</span></li></ul>
+</section>
+
+<section id="c0-about">
+  <h2>About this guide</h2>
+  <dl class="kv">
+    <dt>What it covers</dt><dd>The nine Autumn 2025 lectures of Stanford CS329A, Self-Improving AI Agents, as published by Stanford Online on YouTube, reorganised into five chapters. Part 10, on running agents in production, is a proposed extension and not a Stanford lecture.</dd>
+    <dt>Accuracy</dt><dd>Every chapter was checked against detailed lecture notes, and each one has a corrections section for claims that have since been dated or overstated. Sources are listed at the end of every chapter.</dd>
+    <dt>Not official</dt><dd>This is an independent study guide. It is not affiliated with or endorsed by Stanford University.</dd>
+    <dt>Made by</dt><dd>Krishna, <a href="https://codebykrishna.com" rel="author">codebykrishna.com</a>.</dd>
+  </dl>
+</section>
+</article>
+</main>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

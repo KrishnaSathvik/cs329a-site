@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test-Time Compute &amp; pass@k Explained, Interactively</title>
+<meta name="description" content="Why sampling a model many times works, the pass@k math, the generation–verification gap and Archon. CS329A lectures 1–2 with interactive charts.">
+<link rel="alternate" type="text/plain" href="https://cs329a.codebykrishna.com/llms.txt" title="llms.txt">
+<link rel="canonical" href="https://cs329a.codebykrishna.com/lectures-1-2">
+<meta name="author" content="Krishna">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F4F5F0">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CS329A Study Guide">
+<meta property="og:title" content="Test-Time Compute &amp; pass@k Explained, Interactively">
+<meta property="og:description" content="Why sampling a model many times works, the pass@k math, the generation–verification gap and Archon. CS329A lectures 1–2 with interactive charts.">
+<meta property="og:url" content="https://cs329a.codebykrishna.com/lectures-1-2">
+<meta property="og:image" content="https://cs329a.codebykrishna.com/og/c1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Test-Time Compute &amp; pass@k Explained, Interactively">
+<meta property="og:locale" content="en_US">
+<meta property="article:modified_time" content="2026-12-14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test-Time Compute &amp; pass@k Explained, Interactively">
+<meta name="twitter:description" content="Why sampling a model many times works, the pass@k math, the generation–verification gap and Archon. CS329A lectures 1–2 with interactive charts.">
+<meta name="twitter:image" content="https://cs329a.codebykrishna.com/og/c1.png">
+<meta name="twitter:image:alt" content="Test-Time Compute &amp; pass@k Explained, Interactively">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Test-Time Compute & pass@k Explained, Interactively", "headline": "Test-Time Compute & pass@k Explained, Interactively", "description": "Why sampling a model many times works, the pass@k math, the generation–verification gap and Archon. CS329A lectures 1–2 with interactive charts.", "url": "https://cs329a.codebykrishna.com/lectures-1-2", "inLanguage": "en", "learningResourceType": "Study guide", "educationalLevel": "Beginner to intermediate", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "publisher": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "image": "https://cs329a.codebykrishna.com/og/c1.png", "about": [{"@type": "Thing", "name": "Test-time compute"}, {"@type": "Thing", "name": "pass@k"}, {"@type": "Thing", "name": "Repeated sampling"}, {"@type": "Thing", "name": "Chain of thought"}, {"@type": "Thing", "name": "Scaling laws"}, {"@type": "Thing", "name": "AI agents"}], "isPartOf": {"@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CS329A Study Guide", "item": "https://cs329a.codebykrishna.com/"}, {"@type": "ListItem", "position": 2, "name": "Lectures 1–2", "item": "https://cs329a.codebykrishna.com/lectures-1-2"}]}]</script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>CS329A <em>Study Guide</em></span></a>
+    <nav class="tb-nav" aria-label="Chapters"><a href="/" data-ch="c0">Start here</a><a href="/lectures-1-2" data-ch="c1" class="on" aria-current="page">Lectures 1–2</a><a href="/lectures-3-4" data-ch="c2">Lectures 3–4</a><a href="/lectures-5-6" data-ch="c3">Lectures 5–6</a><a href="/lectures-7-8" data-ch="c4">Lectures 7–8</a><a href="/lecture-9-part-10" data-ch="c5">Lecture 9 + Part 10</a><a href="/reference" data-ch="c6">Reference</a></nav>
+    <button class="tb-btn" type="button" aria-expanded="false" aria-controls="msheet"><span class="lg">Sections</span><span class="sm">Menu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <i class="tb-prog"></i>
+</header>
+<div class="page">
+<nav class="rail" aria-label="Chapters and sections">
+  <a class="course" href="/" style="text-decoration:none;color:inherit;display:block">CS329A Study Guide<small>Self-Improving AI Agents · unofficial guide to the Autumn 2025 lectures</small></a>
+  <ul class="chapters" id="chapters">
+    <li><a href="/" data-ch="c0"><b>Start here</b>Overview, basics, videos</a></li>
+    <li class="cur"><a href="/lectures-1-2" data-ch="c1" class="on" aria-current="page"><b>Lectures 1–2</b>How models learn to think longer</a>
+<ol class="toc on" data-for="c1">
+    <li class="part">Start</li>
+    <li><a href="#c1-start">What these lectures are about</a></li>
+    <li><a href="#c1-gens">Three generations of AI system</a></li>
+    <li class="part">Part I — how we got here</li>
+    <li><a href="#c1-scale">Bigger models, and learning from examples</a></li>
+    <li><a href="#c1-cot">Chain of thought</a></li>
+    <li><a href="#c1-post">Turning a model into an assistant</a></li>
+    <li><a href="#c1-reason">What a reasoning model does</a></li>
+    <li class="part">Part II — thinking longer at answer time</li>
+    <li><a href="#c1-ttc">Thinking longer on one problem</a></li>
+    <li><a href="#c1-passk">Trying many times, with the math</a></li>
+    <li><a href="#c1-gap">Finding the right answer among many</a></li>
+    <li><a href="#c1-spend">Spending compute well</a></li>
+    <li><a href="#c1-archon">Archon: combining many models well</a></li>
+    <li class="part">Agents</li>
+    <li><a href="#c1-agent">What makes an agent</a></li>
+    <li><a href="#c1-patterns">Workflow patterns</a></li>
+    <li><a href="#c1-coding">Inside a coding agent</a></li>
+    <li><a href="#c1-flywheel">The self-improvement flywheel</a></li>
+    <li class="part">Wrap up</li>
+    <li><a href="#c1-spine">How it all connects</a></li>
+    <li><a href="#c1-redpen">Where the lectures were wrong or dated</a></li>
+    <li><a href="#c1-remember">Remember these</a></li>
+    <li><a href="#c1-quiz">Check yourself</a></li>
+      <li><a href="#c1-sources">Papers &amp; sources</a></li>
+  </ol>
+    </li>
+    <li><a href="/lectures-3-4" data-ch="c2"><b>Lectures 3–4</b>Checking answers, using feedback</a></li>
+    <li><a href="/lectures-5-6" data-ch="c3"><b>Lectures 5–6</b>Planning, learning from success</a></li>
+    <li><a href="/lectures-7-8" data-ch="c4"><b>Lectures 7–8</b>Searching wide, measuring agents</a></li>
+    <li><a href="/lecture-9-part-10" data-ch="c5"><b>Lecture 9 + Part 10</b>Open problems, running agents</a></li>
+    <li><a href="/reference" data-ch="c6"><b>Reference</b>Course map, glossary, formulas</a></li>
+  </ul>
+  <div class="qscore" id="qscore" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+<main>
+<article class="chapter on" id="c1">
+<section class="hero" id="c1-top">
+  <div class="kicker">Stanford CS329A · lectures 1 and 2 · study guide</div>
+  <h1>From a model that answers once to an agent that tries, checks, and improves</h1>
+  <p class="sub">CS329A opens by retelling five years of language models, then asks one question that runs through the whole course: after a model is trained, how do you get more out of it — by letting it think longer, try many times, verify its own work, act on the world, and learn from what succeeded?</p>
+  <div class="actions"><button type="button" class="tsplay watch" data-v="1" data-t="0">▶ Watch lecture 1</button><button type="button" class="tsplay watch" data-v="2" data-t="0">▶ Watch lecture 2</button><button type="button" class="printbtn">Print or save as PDF</button></div>
+
+  <div class="loop-wrap" aria-label="Animated agent loop">
+    <svg viewBox="0 0 860 300" role="img" aria-labelledby="loopTitle"><title id="loopTitle">The agent loop: goal, plan, act, environment, feedback, back to plan</title>
+      <path id="loopPath" class="track" d="M130,150 L300,150 L470,150 L640,150 C740,150 740,60 640,60 L300,60 C200,60 200,150 300,150"/>
+      <use href="#loopPath" class="trail" id="trail"/>
+      <g id="n-goal"><rect class="node" x="70" y="126" width="120" height="48" rx="8"/><text class="lbl" x="130" y="155" text-anchor="middle">Goal</text></g>
+      <g id="n-plan"><rect class="node" x="240" y="126" width="120" height="48" rx="8"/><text class="lbl" x="300" y="155" text-anchor="middle">Plan</text></g>
+      <g id="n-act"><rect class="node" x="410" y="126" width="120" height="48" rx="8"/><text class="lbl" x="470" y="155" text-anchor="middle">Act</text></g>
+      <g id="n-env"><rect class="node" x="580" y="126" width="120" height="48" rx="8"/><text class="lbl" x="640" y="155" text-anchor="middle">Environment</text></g>
+      <g id="n-fb"><rect class="node" x="410" y="36" width="160" height="48" rx="8"/><text class="lbl" x="490" y="65" text-anchor="middle">Observe &amp; verify</text></g>
+      <g id="n-done"><rect class="node" x="740" y="216" width="100" height="44" rx="8" style="stroke-dasharray:5 4"/><text class="lbl" x="790" y="243" text-anchor="middle">Done</text></g>
+      <path class="track" d="M640,174 L640,236 L738,236" style="stroke-dasharray:5 4"/>
+      <text x="70" y="290" font-size="13" fill="#4A4F5A">A chatbot runs the top row once. An agent runs the whole loop until the verifier says stop.</text>
+      <circle class="dot" id="dot" r="7"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#loopPath"/></animateMotion></circle>
+    </svg>
+    <div class="status" id="loopStatus">Goal: <b>fix the failing test in this repository</b></div>
+  </div>
+
+  <div class="hero-notes">
+    <div><h4>Lecture 1 — course overview</h4><p>Scaling → few-shot → chain of thought → post-training → reasoning models → test-time compute → self-improvement → agentic workflows → autonomous agents. Why agents became possible, and what an agent actually is.</p></div>
+    <div><h4>Lecture 2 — test-time compute scaling</h4><p>Repeated sampling, why coverage keeps rising, the generation–verification gap, breadth versus depth, outcome and process reward models, compute-optimal allocation, and Archon — searching for the best inference architecture.</p></div>
+  </div>
+</section>
+
+<section id="c1-start">
+  <h2>What these two lectures are actually about</h2>
+  <p class="lead">One question, asked twice from different angles.</p>
+  <p>The first lecture is billed as a course overview, but its real content is a history: how a model that predicts the next word turned into a system that can attempt an entire task. The second lecture zooms in on one link in that chain — <mark>what happens when you give an already-trained model more computation while it is answering</mark> — and follows it all the way to systems that search over their own inference pipeline.</p>
+  <div class="claim">The course's central question: how do we build AI systems that don't merely answer once, but can try, observe what happened, recognise mistakes, change strategy, and get better?</div>
+  <p>Both lectures converge on a single idea that is worth memorising before reading anything else:</p>
+  <div class="eq">Useful capability  ≠  the base model alone<br>Useful capability  =  base model<br>&nbsp;&nbsp;× inference budget<br>&nbsp;&nbsp;× search strategy and diversity<br>&nbsp;&nbsp;× verifier quality<br>&nbsp;&nbsp;× tools and environment feedback<br>&nbsp;&nbsp;× allocation and stopping policy</div>
+  <p>Everything below is an explanation of one of those factors. The lectures were delivered on 22 and 26 September 2025 (the videos were published in 2026), so some claims are already dated; those are collected under <a href="#c1-redpen">the corrections section</a>.</p>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>What a project should look like.</b> The instructors say a course project should not be "I built an AI app." They want a research question, a hypothesis, experiments, evaluation and analysis — for example a new benchmark or evaluation dataset.</div>
+</section>
+
+<section id="c1-gens">
+  <h2>Three generations of AI system</h2>
+  <p class="lead">Lecture 1 describes three generations of AI system, and everything the course covers fits into one of them.</p>
+  <div class="grid3">
+    <div class="gen"><h4>1 · The language model</h4>
+      <div class="flow v"><span>Prompt</span><b>↓</b><span>LLM</span><b>↓</b><span>Answer</span></div>
+      <p style="font-size:16px">One pass. The GPT-3 era. Capability comes almost entirely from scale and from what you put in the prompt.</p></div>
+    <div class="gen"><h4>2 · The reasoning model</h4>
+      <div class="flow v"><span>Problem</span><b>↓</b><span>Analyse, decompose</span><b>↓</b><span>Try, notice a mistake</span><b>↓</b><span>Backtrack, try another way</span><b>↓</b><span>Answer</span></div>
+      <p style="font-size:16px">Still thinking inside the model, but trained to use extra inference compute productively. o1, DeepSeek-R1 and successors.</p></div>
+    <div class="gen"><h4>3 · The agent</h4>
+      <div class="flow v"><span>Goal</span><b>↓</b><span>Plan</span><b>↓</b><span class="pen">Act on an environment</span><b>↓</b><span class="pen">Observe real feedback</span><b>↓</b><span>Update plan … repeat</span><b>↓</b><span>Stop when verified</span></div>
+      <p style="font-size:16px">The model can change the world and the world can tell it it's wrong. Claude Code, Codex, Deep Research.</p></div>
+  </div>
+  <p style="margin-top:22px">The move from generation 2 to 3 is not "add tool calling". <mark>What separates an agent from a chatbot is the feedback loop</mark>: the environment can say <em>you're wrong</em>, and that creates the possibility of correction — which is the seed of self-improvement.</p>
+</section>
+
+<section id="c1-scale">
+  <span class="ts">Lecture 1 · 02:40–07:03</span>
+  <h2>Scaling laws and learning from the prompt</h2>
+  <p class="lead">Before reasoning and agents, the field's most important discovery was that you didn't need a new architecture — you needed a bigger version of the same recipe.</p>
+  <div class="timeline">
+    <div><b>2019–21</b>Scale pretrained models. BERT 340M → GPT-2 1.5B → GPT-3 175B → PaLM 540B.</div>
+    <div><b>2022–23</b>Instruction following. ChatGPT: a million users in five days.</div>
+    <div><b>2024–25</b>Reasoning models and inference-time scaling. o1, R1.</div>
+    <div><b>2025 →</b>Agents. Tools, memory, environments, verification.</div>
+  </div>
+  <h3>Three axes, one predictable curve</h3>
+  <p>Kaplan et al. found power-law relationships between test loss and each of three things: training compute, dataset size, and parameter count. Increase any of them and loss falls predictably, over many orders of magnitude.</p>
+  <figure class="fig"><canvas id="scaleCanvas" width="860" height="260"></canvas><figcaption>Illustrative power-law shape: loss ∝ (scale)<sup>−α</sup>. Straight on log–log axes. This predictability is what justified spending 10× more on the next training run.</figcaption></figure>
+  <div class="note"><b class="tag">Correction</b>The lecture says GPT-4 was "estimated in the trillions of parameters". OpenAI never disclosed GPT-4's size; that number is outside speculation. The broader point — scale grew enormously — stands.</div>
+
+  <h3>Zero-shot and few-shot</h3>
+  <p>Once models were large enough, you could teach a task inside the prompt rather than by retraining.</p>
+  <div class="two">
+    <div><h4>Zero-shot</h4><pre class="dia">Translate English to French.
+cheese →  <b>fromage</b></pre><p style="font-size:16px">No examples. The instruction alone specifies the task.</p></div>
+    <div><h4>Few-shot</h4><pre class="dia">sea otter  → loutre de mer
+peppermint → menthe poivrée
+plush giraffe → girafe peluche
+cheese     →  <b>fromage</b></pre><p style="font-size:16px">A few demonstrations; the model infers the pattern.</p></div>
+  </div>
+  <p>Why this matters for agents: an agent constantly meets new sub-problems. <mark>Learning a task from context, without retraining, is the primitive that makes open-ended work possible.</mark></p>
+</section>
+
+<section id="c1-cot">
+  <span class="ts">Lecture 1 · 07:03–10:40, 58:07–1:00:32</span>
+  <h2>Chain of thought: thinking on paper changes the answer</h2>
+  <p class="lead">The tennis-ball example is not about tennis balls.</p>
+  <div class="two">
+    <div><h4>Standard prompting</h4><pre class="dia">Q: Roger has 5 tennis balls. He buys
+2 cans of 3 balls each. How many now?
+A: <b>11</b>
+
+Q: The cafeteria had 23 apples. It used
+20 and bought 6 more. How many now?
+A: <span style="color:#C7392B">27</span>   ✗</pre></div>
+    <div><h4>Chain-of-thought prompting</h4><pre class="dia">Q: Roger has 5 tennis balls …
+A: Roger started with 5. 2 cans × 3
+   = 6 balls. 5 + 6 = 11. <b>11</b>
+
+Q: The cafeteria had 23 apples …
+A: 23 − 20 = 3. 3 + 6 = 9.
+   <span style="color:#2F8F5B">9</span>   ✓</pre></div>
+  </div>
+  <p>Showing intermediate steps in the demonstration makes the model produce intermediate steps on the next problem, and accuracy on arithmetic, commonsense and symbolic reasoning jumps — in the original 2022 paper, PaLM-540B with eight worked examples. The lesson: <mark>demonstrating a procedure can change what a model can do without touching its weights.</mark> That is the first appearance of "test-time compute" in the course, though nobody called it that yet.</p>
+  <h3>Was it "emergent"?</h3>
+  <p>The lecture describes chain of thought and abilities like modular arithmetic as emerging suddenly at scale: small LaMDA/GPT/PaLM variants barely benefited, large ones benefited a lot. A student later pushes on this, and the instructors give the careful version:</p>
+  <div class="two">
+    <div><h4>Early chain of thought (2022)</h4><div class="flow v"><span>Big pretrained model</span><b>+</b><span>Clever prompting</span><b>↓</b><span>Unexpected reasoning gains</span></div></div>
+    <div><h4>Modern reasoning model (2024+)</h4><div class="flow v"><span>Pretraining</span><b>+</b><span>Reasoning data</span><b>+</b><span>RL / post-training</span><b>+</b><span>Test-time compute</span><b>↓</b><span>Deliberately trained reasoning</span></div></div>
+  </div>
+  <div class="note"><b class="tag">Correction</b>"Emergent" is more contested than the lecture initially sounds. Schaeffer, Miranda and Koyejo (2023) showed some sharp jumps vanish when you swap discontinuous metrics (exact match) for smooth ones. Safer phrasing: scaling produces large, sometimes abrupt-looking gains; whether they are truly discontinuous is debated. Nothing "unlocks" at parameter 99,999,999,999.</div>
+</section>
+
+<section id="c1-post">
+  <span class="ts">Lecture 1 · 10:40–19:25</span>
+  <h2>Turning a model into an assistant</h2>
+  <p class="lead">ChatGPT was not just a bigger GPT. Scale created a model that had read a library; post-training taught it how to behave when someone asks for help.</p>
+  <div class="flow"><span>Pretraining<br><small>predict next token on a huge corpus</small></span><b>→</b><span>High-quality fine-tuning<br><small>curated text</small></span><b>→</b><span>Instruction tuning<br><small>instruction → response pairs</small></span><b>→</b><span>RLHF<br><small>learn from human preferences</small></span><b>→</b><span class="pen">Chat assistant</span></div>
+  <dl class="kv">
+    <dt>Pretraining</dt><dd>Learns "what text is statistically likely next". Broad knowledge and latent skills, but no notion of being asked something.</dd>
+    <dt>Instruction tuning</dt><dd>Trains on <code>instruction → desired answer</code> (and <code>question → reasoning → answer</code>). The model learns a <em>behavioural interface</em>: interpret a request, then execute it. The quality and breadth of this data strongly shapes the result.</dd>
+    <dt>RLHF</dt><dd>Humans compare candidate responses; a reward model learns to approximate those preferences (correctness, helpfulness, specificity, harmlessness); reinforcement learning pushes the model toward high-reward behaviour.</dd>
+  </dl>
+  <h4>The RLHF loop</h4>
+  <div class="flow"><span>Prompt</span><b>→</b><span>Model samples several responses</span><b>→</b><span>Humans rank them</span><b>→</b><span>Train reward model</span><b>→</b><span>RL toward higher reward</span></div>
+  <p>Why this belongs in an agents course: RLHF is the first place the lecture shows that <mark>feedback can improve behaviour even when nobody supplies the correct answer directly</mark>. "B is better than A" is enough. That pattern — try, evaluate, reward, improve — is the same shape as everything that follows.</p>
+</section>
+
+<section id="c1-reason">
+  <span class="ts">Lecture 1 · 28:28–40:27</span>
+  <h2>What a reasoning model does</h2>
+  <p class="lead">OpenAI's o1 results showed performance rising with more thinking time. The lecture lists what "thinking" consists of.</p>
+  <div class="two">
+    <div><h4>Seven behaviours</h4><ol style="font-size:17px"><li>Problem analysis — what is actually being asked, what are the inputs, constraints, output format?</li><li>Task decomposition — split a hard task into manageable pieces.</li><li>Self-evaluation — check the current attempt.</li><li>Feedback use — tests, calculators, evaluators; reasoning need not be purely internal.</li><li>Self-correction — "wait, that assumption is wrong".</li><li>Alternative proposals.</li><li>Backtracking — return to an earlier decision and branch. This is search.</li></ol></div>
+    <div><h4>Example: "write a Bash script that transposes a matrix"</h4><pre class="dia">Before writing code, the model asks:
+  how is the matrix represented?
+  how are rows delimited?
+  what output format is expected?
+  what structure holds the data?
+then decomposes the implementation,
+then corrects itself mid-stream.</pre><p style="font-size:16px">Requirements → plan → implement → evaluate. Exactly the behaviour an autonomous coding agent needs later.</p></div>
+  </div>
+  <h3>o1's numbers on AIME 2024</h3>
+  <table><tr><th>Setup</th><th>Accuracy</th></tr><tr><td>GPT-4o, one sample</td><td>~12%</td></tr><tr><td>o1, one sample</td><td>~74%</td></tr><tr><td>o1, consensus over 64 samples</td><td>~83%</td></tr><tr><td>o1, rerank 1,000 samples</td><td>~93%</td></tr></table>
+  <p>Read the last three rows as a preview of lecture 2: a trained reasoning model, then repeated sampling with a selector on top, then more sampling with a better selector.</p>
+  <h3>Not universally better</h3>
+  <p>o1-class models beat GPT-4o at math, calculation, data analysis and programming — but human raters did not prefer them for personal writing or editing. Thinking longer costs money and time, and for "make this sentence friendlier" a large search is wasted. <mark>That is the motivation for adaptive inference compute: easy question, little compute; hard question, lots.</mark></p>
+  <h3>Two ideas the lecture plants here</h3>
+  <dl class="kv">
+    <dt>pass@1 vs pass@k</dt><dd>pass@1: did the answer you actually returned succeed? pass@k (coverage): among k attempts, did at least one succeed? Raw models already show decent pass@k; training and verification turn latent pass@k into real pass@1.</dd>
+    <dt>Who reasons, who writes</dt><dd>Models tend to train better on reasoning traces close to their own distribution than on traces handed over from a stronger model. But a second model works well as a <em>critic</em>: A reasons, B critiques, A revises. That triad becomes extremely important in agent systems.</dd>
+  </dl>
+  <div class="note"><b class="tag">Correction · 39:51</b>Asked whether the number of samples could depend on problem difficulty, the instructor says no published work does that. Snell et al. (August 2024) does exactly that — adaptive, difficulty-aware allocation, >4× more efficient than best-of-N (generate N answers, keep the one a verifier scores highest) — and it is on the reading list for the very next lecture. See <a href="#c1-spend">Spending compute well</a>.</div>
+</section>
+
+<section id="c1-ttc">
+  <span class="ts">Lecture 1 · 19:25–28:28 &nbsp;·&nbsp; Lecture 2 · 00:00–05:36</span>
+  <h2>A new scaling axis: compute spent on this one problem</h2>
+  <p class="lead">Training compute is paid once, before deployment. Test-time compute is paid per question, after the weights are frozen.</p>
+  <div class="two">
+    <div><h4>The old question</h4><p>How much compute did we spend <em>training</em> the model?</p></div>
+    <div><h4>The new question</h4><p>How much compute are we willing to spend <em>solving this particular question</em>?</p></div>
+  </div>
+  <p>The chess analogy from lecture 2: the same player, given five seconds or five hours, plays differently without being retrained. Test-time compute gives a fixed model that kind of room. "More compute" is not one thing; it can mean:</p>
+  <div class="flow"><span>longer reasoning</span><span>many independent attempts</span><span>revising one attempt</span><span>tree search over steps</span><span>critics and rankers</span><span>writing and running tests</span><span>several models cooperating</span><span class="pen">searching the pipeline itself</span></div>
+  <p>Consequence: "model capability" stops being one number. A model is no longer "X% on benchmark Y"; it is "X% at this budget, Y% at ten times the budget".</p>
+  <h3>Three classroom questions that matter</h3>
+  <dl class="kv">
+    <dt>Why not random search?</dt><dd>An LLM is not guessing arbitrary strings. It has already learned a concentrated distribution over plausible solutions, so sampling it is search within the plausible region, not the whole space.</dd>
+    <dt>What about latency?</dt><dd>Attempts run in parallel. 100 attempts can cost 100× the compute without costing 100× the wall-clock time. Cost and latency are different resources.</dd>
+    <dt>Temperature?</dt><dd>Too little randomness gives identical attempts; too much gives incoherent ones. The instructor's "above ~1.2 is usually bad" is a rule of thumb for that setup, not a universal constant.</dd>
+  </dl>
+</section>
+
+<section id="c1-passk">
+  <span class="ts">Lecture 1 · 22:23–24:26 &nbsp;·&nbsp; Lecture 2 · 05:37–17:47</span>
+  <h2>Trying many times, with the math</h2>
+  <p class="lead">The simplest way to spend test-time compute is to ask again. Large Language Monkeys went from one sample to ten thousand.</p>
+  <div class="flow"><span>Problem</span><b>→</b><span>LLM</span><b>→</b><span>solution 1 … solution 10,000</span><b>→</b><span class="pen">verifier</span><b>→</b><span>final answer</span></div>
+  <p>If each attempt succeeds independently with probability <em>p</em>, the chance at least one of <em>k</em> attempts succeeds is</p>
+  <div class="eq">pass@k = 1 − (1 − p)<sup>k</sup></div>
+  <p>Move the sliders. A model with a 0.5% per-attempt chance is nearly hopeless at k = 1 and nearly certain by k = 1,000. <mark>Low probability of success is not zero capability.</mark></p>
+  <figure class="fig">
+    <div class="ctl">
+      <label>k (attempts) <input type="range" id="kSlider" min="0" max="4" step="0.01" value="1"> <output id="kOut">10</output></label>
+      <label>your p <input type="range" id="pSlider" min="0.001" max="0.9" step="0.001" value="0.05"> <output id="pOut">0.050</output></label>
+      <label style="gap:6px"><input type="checkbox" id="mixToggle"> show a benchmark of mixed difficulty</label>
+    </div>
+    <canvas id="passkCanvas" width="860" height="360"></canvas>
+    <figcaption id="passkCap">Coverage against attempts (log scale). Each curve is one problem with a fixed per-attempt success probability p.</figcaption>
+  </figure>
+  <h3>Why the curve keeps rising for thousands of samples</h3>
+  <p>For one problem, failure decays exponentially — the curve above saturates quickly. But a benchmark is not one problem. It is many easy ones, some medium, a few hard, and a tiny tail of very hard ones. As the budget grows you keep unlocking the next-harder group, so the <em>aggregate</em> looks like a power law even though every individual problem is exponential. Tick the checkbox above to see the mixture. This is exactly the result of the 2025 follow-up paper, <em>How Do Large Language Monkeys Get Their Power (Laws)?</em></p>
+  <p>The lecture's own dramatic number: for some problems, only three or four of 10,000 generations were correct. Which screams the next section's problem — four correct answers hiding among 9,996 wrong ones are useless without a way to find them.</p>
+  <h3>The result that headlines the slide</h3>
+  <p>"Llama-3-8B outperforms GPT-4o on various reasoning benchmarks if sampled more." On SWE-bench Lite, DeepSeek-Coder-V2-Instruct went from 15.9% with one attempt to 56% with 250 attempts plus verification, when the single-attempt state of the art was 43%.</p>
+  <div class="note"><b class="tag">Correction</b>This does not mean a small model is better than GPT-4o. The chart compares the small model's multi-sample coverage against GPT-4o's single attempt, and two panels use an <em>oracle</em> verifier (an imaginary checker that always knows which answer is right, so it measures what exists, not what you can find). The honest claim: a small model can hold enough latent capability that many attempts plus a strong verifier beat one attempt from a stronger model, on tasks where verification exists.</div>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>The formula assumes independent tries.</b> Real samples from one model are correlated: if it writes essentially the same answer 1,000 times, you don't have 1,000 attempts. The more alike the samples, the less extra sampling buys, so diversity matters as much as count.</div>
+</section>
+
+<section id="c1-gap">
+  <span class="ts">Lecture 1 · 50:34–52:39 &nbsp;·&nbsp; Lecture 2 · 17:48–29:16</span>
+  <h2>Finding the right answer among many</h2>
+  <p class="lead">Generating a correct answer somewhere is one problem. Knowing which answer is correct is a different, harder problem. Increasing generation is much easier than increasing reliable verification.</p>
+  <div class="flow"><span>Model</span><b>→</b><span>1,000 candidates</span><b>→</b><span class="bad">???</span><b>→</b><span>one answer</span></div>
+  <p>The <code>???</code> is the verifier — a test suite, a reward model, an LLM judge, a ranker, majority vote. In domains with a real checker, coverage converts to accuracy. In domains without one, the practical selector plateaus while oracle coverage keeps climbing.</p>
+  <figure class="fig">
+    <canvas id="gapCanvas" width="860" height="330"></canvas>
+    <figcaption>Conceptual model of the Large Language Monkeys finding. Oracle coverage rises across four orders of magnitude; majority vote and learned reward models both plateau. Majority vote can only recover problems where the correct answer is also the most common one; reward models are fooled by confident wrong answers.</figcaption>
+  </figure>
+  <h3>Why majority vote fails</h3>
+  <p>A hundred people answer a hard question. One expert is right. Seventy others independently repeat the same plausible misconception. The vote picks the misconception. More answers didn't help because the selection mechanism was the bottleneck, not generation.</p>
+  <h3>Judge versus verifier</h3>
+  <div class="two">
+    <div><h4>LLM judge</h4><div class="flow v"><span>Answer</span><b>↓</b><span>LLM</span><b>↓</b><span class="soft">"probably correct: 0.91"</span></div><p style="font-size:16px">Still an opinion produced by a model. Can be confidently wrong, and a search that optimises against it will find its blind spots.</p></div>
+    <div><h4>Executable verifier</h4><div class="flow v"><span>Program</span><b>↓</b><span>Compiler + tests</span><b>↓</b><span class="ok">17/17 passed</span></div><p style="font-size:16px">External ground truth. Not perfect either — passing the tests means passing <em>these</em> tests — but far stronger.</p></div>
+  </div>
+  <p>This single distinction explains where frontier agent work has concentrated. Domains where <mark>success is observable</mark> — code compiles, tests pass, the proof checker accepts, the game score rises, the simulator reaches the goal — improve fastest. Strategy, taste, creative quality and subjective advice have no such loop, so the improvement flywheel is weaker there. A 2026 AISI study found the same shape: cyber tasks kept gaining past 10 million tokens, software engineering and maths gained about 25% and 22% going from 1 to 10 million, and HealthBench (a medical-advice benchmark) plateaued.</p>
+  <div class="note b"><b class="tag">Open question the instructors refuse to close</b>Does RL create new reasoning capability, or just select behaviours that pretraining already put in the distribution? "There isn't a single consensus." Don't reduce it to "pretraining = knowledge, RL = reasoning".</div>
+</section>
+
+<section id="c1-spend">
+  <span class="ts">Lecture 2 · 17:48 onward</span>
+  <h2>Spending a fixed compute budget well</h2>
+  <p class="lead">Once you accept that compute per question is a dial, three design decisions follow: breadth or depth, what to score, and how much to allocate.</p>
+
+  <h3>Breadth or depth</h3>
+  <div class="seg" role="tablist"><button class="on" data-bd="b">Breadth — parallel</button><button data-bd="d">Depth — sequential</button></div>
+  <div id="bd-b"><div class="flow"><span>Problem</span><b>→</b><span>approach A</span><span>approach B</span><span>approach C</span><span>approach D</span><b>→</b><span>select</span></div><p>Ten people down ten corridors of the maze. Attractive when the correct path is rare, when an early mistake would poison everything downstream, and when you need exploration.</p></div>
+  <div id="bd-d" style="display:none"><div class="flow"><span>Problem</span><b>→</b><span>draft</span><b>→</b><span>inspect</span><b>→</b><span>revise</span><b>→</b><span>inspect</span><b>→</b><span>revise</span><b>→</b><span>final</span></div><p>One person, repeatedly reconsidering each turn. Attractive when the model is already close, has useful feedback, and the errors are the kind revision can repair.</p></div>
+  <p>Neither is better. The lecture's point is that the optimal mix depends on the problem — and that this is still an open research question.</p>
+
+  <h3>What to score: outcomes or steps</h3>
+  <div class="two">
+    <div><h4>Outcome reward model (ORM)</h4><pre class="dia">Candidate A → 0.31
+Candidate B → <b>0.87</b>
+Candidate C → 0.44
+Candidate D → 0.19
+return B</pre><p style="font-size:16px">Scores finished answers. Pairs naturally with best-of-N. Tells you "you ended up wrong".</p></div>
+    <div><h4>Process reward model (PRM)</h4><pre class="dia">step 4 of trace B → 0.12
+  "you went wrong here"</pre><p style="font-size:16px">Scores intermediate steps, so it can guide search <em>while</em> generating, pruning bad branches before spending the rest of the budget on them.</p></div>
+  </div>
+  <h4>A PRM-guided beam search, step by step</h4>
+  <p style="font-size:16px">The lecture's example: generate four continuations, keep the top two, expand those. Click to run it.</p>
+  <figure class="fig">
+    <svg class="tree" id="beamTree" viewBox="0 0 860 300" role="img" aria-label="Beam search tree with process reward scores"></svg>
+    <div class="ctl"><button class="btn" id="beamStep">Run next step</button><button class="btn ghost" id="beamReset">Reset</button><span class="beam-log" id="beamLog">Start: one prompt, budget for 4 continuations per level, beam width 2.</span></div>
+    <figcaption>Scores are from a process reward model — another AI, not ground truth. If the evaluator has blind spots, the search will optimise toward them. You have moved part of the risk from the generator to the evaluator, not removed it.</figcaption>
+  </figure>
+
+  <h3>Compute-optimal allocation: it depends on difficulty</h3>
+  <p>Snell et al. bucketed MATH problems into five difficulty bins and asked which test-time strategy wins in each. The answer changes with the bin: easier problems favour sequential refinement of a good first draft; as difficulty rises the picture gets noisier, and the lecture treats the best breadth/depth mix for hard problems as an open question (more parallel exploration is a plausible bet, since the first idea is more likely fundamentally wrong); on problems the model essentially cannot solve, extra compute is wasted.</p>
+  <figure class="fig"><canvas id="allocCanvas" width="860" height="260"></canvas><figcaption>Illustrative allocation policy, not the paper's exact numbers. Estimate difficulty first, then choose a budget and a strategy. Snell et al. report >4× better efficiency than best-of-N, and a smaller model given the same total compute beating one 14× larger — but only on problems where the small model already had a non-trivial chance.</figcaption></figure>
+  <div class="flow"><span>Receive problem</span><b>→</b><span>Estimate difficulty</span><b>→</b><span>Easy: small budget, refine</span><span>Medium: revise + search</span><span>Hard: explore widely</span><span class="soft">Hopeless: stop, escalate, use tools</span></div>
+
+  <h3>Training compute versus inference compute</h3>
+  <p>A student's objection, which the instructor accepts: matched FLOPs are not matched dollars. Training is paid once and amortised over millions of queries; inference is paid again on every query. So "test-time compute beats a bigger model" is an experimental finding, not an economic law. The counter-argument for test-time compute is <mark>accessibility</mark>: almost nobody can train a frontier model, but anyone can rent extra inference on the handful of problems where it matters.</p>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Bigger models still win on the hardest problems.</b> In the Snell result shown in class, extra test-time compute was competitive with or better than a larger model on easy and medium problems, but on the hardest problems the larger pretrained model could still win. Mirhoseini called this work in progress at the time of the September 2025 lecture.</div>
+</section>
+
+<section id="c1-archon">
+  <span class="ts">Lecture 2 · ~1:02:52</span>
+  <h2>Archon: search for the best way to combine models</h2>
+  <p class="lead">By the end of lecture 2, "more compute" no longer means "more attempts". It means an entire program of models, critics, rankers, fusers and tests — and Archon searches for the best one automatically.</p>
+  <div class="flow"><span>Target task</span><b>+</b><span>Available models</span><b>+</b><span>Token budget</span><b>+</b><span>Operator library</span><b>→</b><span class="pen">Architecture search</span><b>→</b><span>Optimised inference pipeline</span></div>
+  <p>The operator library: generation, fusion, critic, ranker, verifier, unit-test generation, unit-test evaluation. A discovered pipeline for a reasoning task might be:</p>
+  <pre class="dia">Model A ─┐
+Model B ─┼─ generate → critic → ranker → fuser → critic → ranker → fuser → answer
+Model C ─┘</pre>
+  <p>and for a coding task:</p>
+  <div class="flow"><span>generate code candidates</span><b>→</b><span>generate tests</span><b>→</b><span>run candidates against tests</span><b>→</b><span>select or fuse</span></div>
+  <h3>The counter-intuitive result: fusion beats oracle selection</h3>
+  <p>Generate five answers. An oracle selector picks the best <em>existing</em> one. A fuser reads all five — one partly right, one with a wrong conclusion but good reasoning, one that catches a detail the others missed — and writes a sixth answer that was never among the candidates. In the shown experiment fusion beat oracle selection, and rank-then-fuse did better still. This is not a contradiction: <mark>the ceiling on selection is not the ceiling on synthesis</mark>, which is the core argument for multi-agent systems.</p>
+  <div class="note"><b class="tag">Correction</b>The lecture quotes a 14.1% average pass@1 gain over GPT-4o and Claude 3.5 Sonnet. The published ICML version reports 15.1% over o1, GPT-4o and Claude 3.5 Sonnet on the evaluated tasks. Either way, those are historical baselines from the research period; the durable finding is that inference architecture can beat a strong single model at a given budget, not the historical ranking.</div>
+</section>
+
+<section id="c1-agent">
+  <span class="ts">Lecture 1 · 40:58–44:50, 52:39–57:41</span>
+  <h2>What makes an agent</h2>
+  <p class="lead">A reasoning model exists inside a conversation. An agent is supposed to accomplish something.</p>
+  <p>The lecture's definition, which is one of the cleanest in the video, is the loop you saw at the top of this page: goal → plan → action → environment → feedback → update plan → … → stop condition, plus tools and memory. The action may change the external world — search the web, run code, edit a file, query a database, call an API, read terminal output.</p>
+  <div class="two">
+    <div><h4>Research: "where should I rent near Stanford for a year?"</h4><div class="flow v"><span>understand requirements</span><b>↓</b><span>search listings</span><b>↓</b><span>collect and compare options</span><b>↓</b><span>synthesise pros and cons</span><b>↓</b><span>recommend</span></div></div>
+    <div><h4>Coding: "fix this bug"</h4><div class="flow v"><span>inspect repository</span><b>↓</b><span>read code, form hypothesis</span><b>↓</b><span>edit file</span><b>↓</b><span class="bad">run tests — fail</span><b>↓</b><span>modify approach</span><b>↓</b><span class="ok">run tests — pass</span></div></div>
+  </div>
+
+  <h3>Agentic workflow is not autonomous agent</h3>
+  <p>Most systems marketed as agents are <em>agentic workflows</em>: LLMs and tools orchestrated through predefined code. Anthropic's production guidance draws the same line.</p>
+  <div class="two">
+    <div><h4>Workflow</h4><div class="flow"><span>A</span><b>→</b><span>B</span><b>→</b><span>C</span><b>→</b><span>D</span></div><p style="font-size:16px">Humans design the graph; models sit inside the nodes. Cheaper, more predictable, easier to debug, safer.</p></div>
+    <div><h4>Autonomous agent</h4><div class="flow"><span>Goal</span><b>→</b><span>model picks action</span><b>→</b><span>environment responds</span><b>→</b><span>model picks next action …</span></div><p style="font-size:16px">The model decides what to do next, which tool, whether to retry, whether it's done.</p></div>
+  </div>
+  <p>More autonomous is not automatically better. Add agentic complexity only where it measurably improves outcomes; most useful architectures mix hard-coded steps with model decisions where flexibility is actually needed.</p>
+
+  <h3>Agents must know what "done" means</h3>
+  <p>"Fix this feature" is underspecified. Before acting autonomously an agent needs: what exactly is wanted, which constraints matter, how success will be verified, and when to stop. <mark>Correct execution of the wrong interpretation is still failure</mark> — a highly capable agent optimising a misread goal can be worse than a weak assistant. Intent clarification and acceptance criteria are part of the architecture, not UI polish. Without a stopping criterion an autonomous loop wanders, over-edits, re-searches, and undoes correct work.</p>
+  <div class="flow"><span>User request</span><b>→</b><span class="pen">clarify intent</span><b>→</b><span class="pen">acceptance criteria</span><b>→</b><span>plan</span><b>→</b><span>execute</span><b>→</b><span>verify</span></div>
+
+  <h3>Where agents were already useful (September 2025)</h3>
+  <dl class="kv">
+    <dt>Engineering</dt><dd>Code migrations, dependency and version upgrades, restructuring, unit-test work — repetitive, verifiable.</dd>
+    <dt>Data engineering</dt><dd>Extraction, cleanup, warehouse migration. Not because ETL needs AGI, but because migration work is already a loop: inspect schema → transform → run → read errors → fix → validate → repeat.</dd>
+    <dt>Customer support</dt><dd>From transcription, retrieval, smart replies and call summaries toward end-to-end resolution.</dd>
+    <dt>Research agents</dt><dd>Topic → find references + build outline → summarise sources → full article. The difference from a chatbot: it asks "what do I need to learn?", searches, discovers gaps, searches again.</dd>
+    <dt>AI scientists</dt><dd>Idea → experiment design → implementation → iteration → analysis → paper (<em>The AI Scientist</em>, 2024). Hallucination has a useful side in brainstorming — unusual cross-domain connections — but an unusual idea is not a discovery until it is tested.</dd>
+  </dl>
+</section>
+
+<section id="c1-patterns">
+  <span class="ts">Lecture 1 · 43:32–47:42</span>
+  <h2>The workflow patterns worth knowing by name</h2>
+  <p class="lead">Six shapes the lecture walks through. Anthropic independently documents five of them (chaining, routing, parallelization, orchestrator–workers, evaluator–optimizer); splitting judge from verifier is the lecture's own addition.</p>
+  <div class="tabs" role="tablist">
+    <button class="on" data-tab="chain">Prompt chaining</button><button data-tab="route">Routing</button><button data-tab="par">Parallelization</button><button data-tab="orch">Orchestrator–workers</button><button data-tab="eval">Evaluator / judge</button><button data-tab="ver">Verifier</button>
+  </div>
+  <div class="panel on" id="tab-chain"><div class="flow"><span>Task</span><b>→</b><span>research</span><b>→</b><span>outline</span><b>→</b><span>draft</span><b>→</b><span>edit</span><b>→</b><span>result</span></div><p>Fixed sequence of LLM steps. Good when the problem decomposes cleanly and each stage has a checkable output.</p></div>
+  <div class="panel" id="tab-route"><div class="flow"><span>Request</span><b>→</b><span>classifier</span><b>→</b><span>simple → cheap path</span><span>coding → coding workflow</span><span>hard → strong model</span></div><p>A router sends each request to the appropriate path. This is compute-optimal allocation, expressed as a workflow.</p></div>
+  <div class="panel" id="tab-par"><div class="flow"><span>Task</span><b>→</b><span>worker A</span><span>worker B</span><span>worker C</span><b>→</b><span>aggregate</span></div><p>Independent subtasks, or the same task from several perspectives, then combine. Breadth as a pattern.</p></div>
+  <div class="panel" id="tab-orch"><div class="flow"><span>Goal</span><b>→</b><span class="pen">manager LLM</span><b>→</b><span>worker 1</span><span>worker 2</span><span>worker 3</span><b>→</b><span class="pen">manager</span><b>→</b><span>result</span></div><p>The most agentic of the six: a central model decides what to delegate and to whom. The lecturer calls it "an LLM manager".</p></div>
+  <div class="panel" id="tab-eval"><div class="flow"><span>generator</span><b>→</b><span>answer</span><b>→</b><span>judge</span><b>→</b><span class="bad">reject + feedback</span><b>→</b><span>generator again</span></div><div class="flow"><span>…</span><b>→</b><span class="ok">accept</span><b>→</b><span>output</span></div><p>Generate, critique, revise. The evaluator is usually another LLM, so its verdict is an opinion.</p></div>
+  <div class="panel" id="tab-ver"><div class="flow"><span>generated code</span><b>→</b><span>run unit tests</span><b>→</b><span class="ok">PASS</span><span class="bad">FAIL</span></div><p>Same shape as the judge, but the check is an executable condition rather than a model's opinion. This difference is why software engineering is such a natural home for agents.</p></div>
+</section>
+
+<section id="c1-coding">
+  <span class="ts">Lecture 1 · 48:04–50:34</span>
+  <h2>Inside a coding agent</h2>
+  <p class="lead">The SWE-agent architecture on the slide is probably the best concrete picture of what an agent is.</p>
+  <pre class="dia">┌──────────────────────────┐
+│         LM agent         │
+└─────────────┬────────────┘
+              ↓
+┌──────────────────────────┐
+│ Agent–computer interface │   navigate repo · search files
+│                          │   view files · edit lines
+└─────────────┬────────────┘
+              ↓
+┌──────────────────────────┐
+│         Computer         │   terminal · filesystem
+└─────────────┬────────────┘
+              ↓
+        command output ──────────→ back to the agent</pre>
+  <p>Ask it to "implement a new test" and it may: inspect the tree → search for the related implementation → read existing tests → learn the framework conventions → edit a test file → run the test command → read the stack trace → realise another dependency is needed → inspect another file → modify code → rerun → stop when the tests pass. That is not one completion; it is an interactive control loop, and every step gets ground-truth feedback.</p>
+  <h3>Why did the same loop suddenly start working?</h3>
+  <p>A student asks the right question: the LLM ↔ terminal loop has existed for years, so why did coding agents become reliable in 2025? The instructors' answer is that the architecture barely changed. What changed:</p>
+  <div class="flow"><span>more capable base models</span><b>+</b><span>better RL</span><b>+</b><span>RL with verifiable rewards</span><b>+</b><span>models that can write useful tests</span></div>
+  <div class="claim">The algorithm didn't change. The model crossed the capability threshold that the algorithm needed. A model that forgets its goal, misreads stack traces, edits the wrong file and cannot recover makes the loop useless; a stronger model makes the same loop viable.</div>
+  <p>A second lesson hides here: <mark>environment feedback can be worth more than more internal reasoning</mark>. "Run the tests" grounds the model in reality in a way "think harder about whether my code is correct" cannot.</p>
+  <div class="note"><b class="tag">Correction · this aged fast</b>In September 2025 the instructors describe coding-agent loops as "just starting to become reliable". By 2026 Anthropic reports the longest observed Claude Code turns rising from under 25 to over 45 minutes within months, and sessions increasingly covering deployment, data analysis and document production. The architecture aged well; what changed is how long models stay coherent inside it. Not the same as "reliable" — evaluation, oversight and ambiguity remain the hard parts.</div>
+</section>
+
+<section id="c1-flywheel">
+  <span class="ts">Lecture 1 · 28:28–31:22</span>
+  <h2>The self-improvement flywheel</h2>
+  <p class="lead">"Self-improving" in this course does not mean a deployed model rewriting its own weights every five minutes. It means a training loop where the model helps manufacture its successor's data.</p>
+  <div class="flow"><span>current model attempts many problems, many ways</span><b>→</b><span class="pen">verifier keeps the successful trajectories</span><b>→</b><span>successes become synthetic training data</span><b>→</b><span>fine-tune / RL</span><b>→</b><span>better model</span><b>→</b><span>harder problems, better data …</span></div>
+  <pre class="dia">Problem 1
+├─ trace A  ✗
+├─ trace B  ✗
+├─ trace C  ✓   ← keep
+└─ trace D  ✗
+… × one million problems with known answers
+= a dataset of useful reasoning nobody had to write by hand</pre>
+  <p>Test-time scaling supplies the candidates; verifiable problems supply the filter; the filtered traces become the next model's curriculum. This is why <mark>generation is not improvement</mark> — without a quality signal you are only making more hay. It is also why the domains with cheap verifiers (code, math, formal proofs, games) are the ones where the flywheel spins fastest.</p>
+</section>
+
+<section id="c1-spine">
+  <h2>How everything connects</h2>
+  <p class="lead">The two lectures reduced to one chain. Every earlier section is a link in it.</p>
+  <pre class="dia">PRETRAINING ─────────── general world and language model
+      ↓
+POST-TRAINING ───────── instruction + preference → helpful assistant
+      ↓
+REASONING TRAINING ──── analyse, decompose, self-correct, backtrack
+      ↓
+TEST-TIME SCALING ───── more compute per problem → many attempts
+      ↓
+VERIFIER ────────────── which attempt is right?
+      ├─ success → high-quality traces → SYNTHETIC DATA → train again
+      └─ failure → retry / search / prune (ORM, PRM, breadth, depth)
+      ↓
+COMPUTE-OPTIMAL ─────── allocate by difficulty; search the pipeline (Archon)
+      ↓
++ TOOLS + MEMORY + ENVIRONMENT ── act on the world, get real feedback
+      ↓
+AGENT ───────────────── goal → plan → act → observe → verify → adapt → done</pre>
+  <div class="two">
+    <div><h4>Lecture 1 answers</h4><p>Why agents became possible, what an agent is, why feedback and verification are the heart of it.</p></div>
+    <div><h4>Lecture 2 answers</h4><p>How to spend inference compute, how to search over solutions, why verification bottlenecks scaling, and how to build the whole inference architecture.</p></div>
+  </div>
+  <div class="claim">The frontier isn't just a smarter model. It's the system around the model that can explore, act, get feedback, verify itself, and allocate more computation when necessary.</div>
+</section>
+
+<section id="c1-redpen">
+  <h2>Where the lectures were wrong, dated, or overstated</h2>
+  <p class="lead">Both lectures were delivered in September 2025 and published in 2026. Checked against the primary papers.</p>
+  <table>
+    <tr><th>Lecture says</th><th>Reliable information</th><th></th></tr>
+    <tr><td>GPT-4 is "estimated in the trillions" of parameters</td><td>Never disclosed by OpenAI; outside speculation only</td><td class="x">Unverified</td></tr>
+    <tr><td>Reasoning and modular arithmetic "emerge" suddenly at scale</td><td>Some apparent emergence disappears under continuous metrics (Schaeffer et al. 2023); scientifically debated</td><td class="x">Overstated</td></tr>
+    <tr><td>Llama-3-8B outperforms GPT-4o when sampled more</td><td>Multi-sample coverage vs one GPT-4o attempt, some panels with an oracle verifier; not a general ranking</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>No published work adapts sample count to difficulty (39:51)</td><td>Snell et al., August 2024 — assigned reading for the next lecture</td><td class="x">Wrong</td></tr>
+    <tr><td>"DeepSeek came out December 2024" in the reasoning-model wave</td><td>V3 was December 2024; the reasoning model R1 was January 2025</td><td class="x">Imprecise</td></tr>
+    <tr><td>Temperature above ~1.2 is usually bad</td><td>Rule of thumb for that setup; temperature semantics vary by model and decoder</td><td class="x">Not universal</td></tr>
+    <tr><td>Coding agents "just starting to get reliable"</td><td>True in Sept 2025; by 2026 agent turns and scope had grown substantially</td><td class="x">Dated</td></tr>
+    <tr><td>Archon: 14.1% average gain over frontier baselines</td><td>Published ICML version: 15.1%, against historical baselines from the research period</td><td class="x">Revised</td></tr>
+    <tr><td>Test-time compute can beat a 14× larger model</td><td>Only where the small model already has a non-trivial success rate; sampling cannot manufacture missing capability</td><td class="x">Conditional</td></tr>
+    <tr><td>More compute improves capability</td><td>Holds for coding, cyber, math (AISI 2026); HealthBench plateaued — works where progress can be checked</td><td class="x">Not universal</td></tr>
+  </table>
+  <h3>And what checked out</h3>
+  <table>
+    <tr><th>Claim</th><th>Source</th><th></th></tr>
+    <tr><td>Loss scales as a power law with compute, data, parameters</td><td>Kaplan et al.</td><td class="v">Supported</td></tr>
+    <tr><td>Chain of thought substantially improves reasoning in large models</td><td>Wei et al. 2022</td><td class="v">Supported</td></tr>
+    <tr><td>Coverage keeps rising over four orders of magnitude of samples; selectors plateau without automatic verification</td><td>Large Language Monkeys</td><td class="v">Strongly supported</td></tr>
+    <tr><td>Heavy-tailed per-problem difficulty produces aggregate power laws</td><td>Schaeffer et al. 2025</td><td class="v">Strongly supported</td></tr>
+    <tr><td>o1 improves with both RL training compute and inference time; decomposes, corrects, tries alternatives</td><td>OpenAI o1 report</td><td class="v">Supported</td></tr>
+    <tr><td>Optimal test-time strategy varies with difficulty; adaptive allocation >4× better than best-of-N</td><td>Snell et al.</td><td class="v">Supported in their setup</td></tr>
+    <tr><td>Agents navigate repos, edit, execute and use test feedback</td><td>SWE-agent</td><td class="v">Supported</td></tr>
+    <tr><td>Chaining, routing, parallelization, orchestrator–workers, evaluator–optimizer are the production patterns</td><td>Anthropic, Building Effective Agents</td><td class="v">Strongly supported</td></tr>
+    <tr><td>Archon searches inference architectures automatically</td><td>ICML 2025</td><td class="v">Supported</td></tr>
+    <tr><td>AI can participate across a research pipeline</td><td>The AI Scientist</td><td class="v">Demonstrated, not reliable autonomous science</td></tr>
+  </table>
+</section>
+
+<section id="c1-remember">
+  <h2>Remember these</h2>
+  <p class="lead">If the rest of this page fades, keep these.</p>
+  <ol class="takeaways">
+    <li>Agents did not appear from nowhere. They sit on scaling, post-training, reasoning, test-time compute and tool use.</li>
+    <li>Pretraining creates broad capability; post-training shapes how it is expressed.</li>
+    <li>Chain of thought proved that computation at inference time changes the answer, with no weight change.</li>
+    <li>Reasoning models make that a trained skill: analyse, decompose, self-correct, backtrack.</li>
+    <li>Test-time compute is a scaling axis. A fixed model gets better on a problem by spending more on it.</li>
+    <li>Repeated sampling reveals latent capability. Four hits in 10,000 is not zero.</li>
+    <li>pass@k and pass@1 are different. Finding an answer somewhere is not returning it.</li>
+    <li>Verification is the bottleneck. Generation scales faster than reliable selection.</li>
+    <li>Hard problems are a long tail. That tail is why aggregate curves look like power laws.</li>
+    <li>Breadth and depth are different strategies; difficulty and verifier quality decide the mix.</li>
+    <li>ORMs judge finished answers; PRMs judge steps and turn evaluation into search.</li>
+    <li>A reward model is another fallible model. Only external feedback is ground truth.</li>
+    <li>Training compute is amortised; inference compute recurs. Matched FLOPs are not matched dollars.</li>
+    <li>Fusion can beat oracle selection. Synthesis has a higher ceiling than choosing.</li>
+    <li>Archon moves the question from "how should the model answer" to "what inference architecture should run".</li>
+    <li>A reasoning model is not an agent. An agent adds actions, environment feedback, state, and a stop condition.</li>
+    <li>Workflow ≠ autonomous agent. Most useful systems mix hard-coded steps with model decisions.</li>
+    <li>Tools ground reasoning. Running the tests beats asking whether the code looks right.</li>
+    <li>Agents need to know what "done" means. Intent and acceptance criteria are architecture.</li>
+    <li>Self-improvement is a flywheel: generate → verify → keep successes → train → repeat.</li>
+    <li>Model capability is what made the simple loop useful. The loop itself is old.</li>
+    <li>The frontier is the system around the model, not only the model.</li>
+  </ol>
+</section>
+
+<section id="c1-quiz">
+  <h2>Check yourself</h2>
+  <p class="lead">Answer in your head first, then open.</p>
+  <details><summary>A small model scores 5% pass@1 and 80% pass@1000 with an oracle verifier. What can you actually ship?</summary><p>Only what your real selector can recover. The 80% is coverage; without a verifier as good as the oracle, majority vote or a reward model will plateau well below it. The gap between the two numbers is the generation–verification gap, and closing it is the engineering problem.</p></details>
+  <details><summary>Why does an aggregate benchmark curve look like a power law when each problem is exponential?</summary><p>Because problems have wildly different per-attempt success probabilities. Easy ones saturate fast; each budget increase unlocks the next-harder group; a heavy tail of very hard problems dominates the remaining errors. Mixing many exponentials with a heavy-tailed distribution of p yields polynomial-looking aggregate decay.</p></details>
+  <details><summary>When would you prefer depth over breadth?</summary><p>When the model is already close, has useful feedback, and errors are the kind revision can fix — typically easier problems. Prefer breadth when the correct path is rare and an early wrong turn would poison everything downstream.</p></details>
+  <details><summary>What is the difference between an LLM judge and a verifier, and why does it decide which domains improve fastest?</summary><p>A judge outputs an opinion ("probably correct: 0.91") that can be confidently wrong and can be gamed by search. A verifier checks an executable condition (tests pass, proof checker accepts). Domains with verifiers — code, math, games — get ground-truth feedback, so both test-time scaling and the self-improvement flywheel work; subjective domains don't.</p></details>
+  <details><summary>Your team says "we built an agent." It is a fixed graph: LLM → critic → LLM → tests. What is it, and is that bad?</summary><p>An agentic workflow: humans designed the graph, models sit in the nodes. Not bad — it is cheaper, more predictable, easier to debug and safer. Add autonomy only where it measurably improves outcomes.</p></details>
+  <details><summary>Why did coding agents become reliable in 2025 if the LLM ↔ terminal loop is years old?</summary><p>The architecture didn't change; the models crossed the capability threshold the loop needed — stronger base models, better RL, RL with verifiable rewards, and models that can write useful tests. A model that forgets its goal or misreads stack traces makes the same loop useless.</p></details>
+  <details><summary>What does "self-improving" mean in this course, and what does it not mean?</summary><p>It means a training loop: the model generates attempts, a verifier keeps the successes, those become synthetic data for the next model. It does not mean a deployed model autonomously rewriting its own weights.</p></details>
+  <details><summary>Why is a matched-FLOPs comparison between training and inference compute economically misleading?</summary><p>Training cost is paid once and amortised over every query; inference cost is paid on every query. The case for test-time compute is accessibility — renting extra inference on the problems that matter — not that FLOPs are fungible.</p></details>
+</section>
+<section id="c1-sources">
+  <h2>Papers &amp; sources</h2>
+  <p class="lead">The lectures and papers this chapter draws on. Links open the original.</p>
+  <h3>Course</h3>
+  <ul class="srcs">
+    <li><a href="https://cs329a.stanford.edu/" target="_blank" rel="noopener">Stanford CS329A: Self-Improving AI Agents (course site)</a></li>
+    <li><a href="https://www.youtube.com/watch?v=6YnLB0XbTnI" target="_blank" rel="noopener">Lecture 1 video: Course Overview (Stanford Online)</a></li>
+    <li><a href="https://www.youtube.com/watch?v=-Ggc37xLj_Y" target="_blank" rel="noopener">Lecture 2 video: Test-Time Compute Scaling (Stanford Online)</a></li>
+  </ul>
+  <h3>Papers and posts</h3>
+  <ul class="srcs">
+    <li><a href="https://openai.com/index/scaling-laws-for-neural-language-models/" target="_blank" rel="noopener">Scaling Laws for Neural Language Models (OpenAI)</a></li>
+    <li><a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a></li>
+    <li><a href="https://arxiv.org/abs/2304.15004" target="_blank" rel="noopener">Are Emergent Abilities of Large Language Models a Mirage?</a></li>
+    <li><a href="https://arxiv.org/abs/2303.08774" target="_blank" rel="noopener">GPT-4 Technical Report</a></li>
+    <li><a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener">Learning to Reason with LLMs (OpenAI o1)</a></li>
+    <li><a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a></li>
+    <li><a href="https://arxiv.org/abs/2407.21787" target="_blank" rel="noopener">Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</a></li>
+    <li><a href="https://arxiv.org/abs/2502.17578" target="_blank" rel="noopener">How Do Large Language Monkeys Get Their Power (Laws)?</a></li>
+    <li><a href="https://arxiv.org/abs/2408.03314" target="_blank" rel="noopener">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a></li>
+    <li><a href="https://proceedings.mlr.press/v267/saad-falcon25a.html" target="_blank" rel="noopener">Archon: An Architecture Search Framework for Inference-Time Techniques (ICML 2025)</a></li>
+    <li><a href="https://www.aisi.gov.uk/blog/more-compute-more-capability-why-ai-agent-evals-need-to-account-for-test-time-compute" target="_blank" rel="noopener">More compute, more capability: why AI agent evals need to account for test-time compute (UK AISI)</a></li>
+    <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective AI Agents (Anthropic)</a></li>
+    <li><a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</a></li>
+    <li><a href="https://arxiv.org/abs/2408.06292" target="_blank" rel="noopener">The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery</a></li>
+  </ul>
+</section></article>
+</main>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

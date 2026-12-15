@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reward Models Explained: PRM vs ORM, ReAct, RLEF</title>
+<meta name="description" content="Outcome vs process reward models, Math-Shepherd, WEAVER, ReAct, RLEF and Constitutional AI, with simulations you can run. CS329A lectures 3–4.">
+<link rel="alternate" type="text/plain" href="https://cs329a.codebykrishna.com/llms.txt" title="llms.txt">
+<link rel="canonical" href="https://cs329a.codebykrishna.com/lectures-3-4">
+<meta name="author" content="Krishna">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F4F5F0">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CS329A Study Guide">
+<meta property="og:title" content="Reward Models Explained: PRM vs ORM, ReAct, RLEF">
+<meta property="og:description" content="Outcome vs process reward models, Math-Shepherd, WEAVER, ReAct, RLEF and Constitutional AI, with simulations you can run. CS329A lectures 3–4.">
+<meta property="og:url" content="https://cs329a.codebykrishna.com/lectures-3-4">
+<meta property="og:image" content="https://cs329a.codebykrishna.com/og/c2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reward Models Explained: PRM vs ORM, ReAct, RLEF">
+<meta property="og:locale" content="en_US">
+<meta property="article:modified_time" content="2026-12-14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reward Models Explained: PRM vs ORM, ReAct, RLEF">
+<meta name="twitter:description" content="Outcome vs process reward models, Math-Shepherd, WEAVER, ReAct, RLEF and Constitutional AI, with simulations you can run. CS329A lectures 3–4.">
+<meta name="twitter:image" content="https://cs329a.codebykrishna.com/og/c2.png">
+<meta name="twitter:image:alt" content="Reward Models Explained: PRM vs ORM, ReAct, RLEF">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Reward Models Explained: PRM vs ORM, ReAct, RLEF", "headline": "Reward Models Explained: PRM vs ORM, ReAct, RLEF", "description": "Outcome vs process reward models, Math-Shepherd, WEAVER, ReAct, RLEF and Constitutional AI, with simulations you can run. CS329A lectures 3–4.", "url": "https://cs329a.codebykrishna.com/lectures-3-4", "inLanguage": "en", "learningResourceType": "Study guide", "educationalLevel": "Beginner to intermediate", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "publisher": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "image": "https://cs329a.codebykrishna.com/og/c2.png", "about": [{"@type": "Thing", "name": "Reward model"}, {"@type": "Thing", "name": "Process reward model"}, {"@type": "Thing", "name": "Verifier"}, {"@type": "Thing", "name": "ReAct"}, {"@type": "Thing", "name": "Reinforcement learning from execution feedback"}, {"@type": "Thing", "name": "Constitutional AI"}], "isPartOf": {"@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CS329A Study Guide", "item": "https://cs329a.codebykrishna.com/"}, {"@type": "ListItem", "position": 2, "name": "Lectures 3–4", "item": "https://cs329a.codebykrishna.com/lectures-3-4"}]}]</script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>CS329A <em>Study Guide</em></span></a>
+    <nav class="tb-nav" aria-label="Chapters"><a href="/" data-ch="c0">Start here</a><a href="/lectures-1-2" data-ch="c1">Lectures 1–2</a><a href="/lectures-3-4" data-ch="c2" class="on" aria-current="page">Lectures 3–4</a><a href="/lectures-5-6" data-ch="c3">Lectures 5–6</a><a href="/lectures-7-8" data-ch="c4">Lectures 7–8</a><a href="/lecture-9-part-10" data-ch="c5">Lecture 9 + Part 10</a><a href="/reference" data-ch="c6">Reference</a></nav>
+    <button class="tb-btn" type="button" aria-expanded="false" aria-controls="msheet"><span class="lg">Sections</span><span class="sm">Menu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <i class="tb-prog"></i>
+</header>
+<div class="page">
+<nav class="rail" aria-label="Chapters and sections">
+  <a class="course" href="/" style="text-decoration:none;color:inherit;display:block">CS329A Study Guide<small>Self-Improving AI Agents · unofficial guide to the Autumn 2025 lectures</small></a>
+  <ul class="chapters" id="chapters">
+    <li><a href="/" data-ch="c0"><b>Start here</b>Overview, basics, videos</a></li>
+    <li><a href="/lectures-1-2" data-ch="c1"><b>Lectures 1–2</b>How models learn to think longer</a></li>
+    <li class="cur"><a href="/lectures-3-4" data-ch="c2" class="on" aria-current="page"><b>Lectures 3–4</b>Checking answers, using feedback</a>
+<ol class="toc on" data-for="c2">
+    <li class="part">Start</li>
+    <li><a href="#c2-start">What these lectures are about</a></li>
+    <li class="part">Part III — checking answers</li>
+    <li><a href="#c2-gap">The gap, and why more samples can hurt</a></li>
+    <li><a href="#c2-orm">Checking only the final answer</a></li>
+    <li><a href="#c2-prm">Checking every step</a></li>
+    <li><a href="#c2-shepherd">Math-Shepherd: grading steps automatically</a></li>
+    <li><a href="#c2-uses">Three ways to use a checker</a></li>
+    <li><a href="#c2-weaver">WEAVER: combining weak checkers</a></li>
+    <li class="part">Part IV — where feedback comes from</li>
+    <li><a href="#c2-feedback">Three feedback sources</a></li>
+    <li><a href="#c2-react">ReAct: reason, act, observe</a></li>
+    <li><a href="#c2-horizon">Why long tasks compound error</a></li>
+    <li><a href="#c2-rlef">RLEF: learning from running code</a></li>
+    <li><a href="#c2-cai">Constitutional AI: feedback from written rules</a></li>
+    <li class="part">Wrap up</li>
+    <li><a href="#c2-spine">How it all connects</a></li>
+    <li><a href="#c2-since">What moved since the lectures</a></li>
+    <li><a href="#c2-redpen">Where the lectures were wrong or dated</a></li>
+    <li><a href="#c2-remember">Remember these</a></li>
+    <li><a href="#c2-quiz">Check yourself</a></li>
+      <li><a href="#c2-sources">Papers &amp; sources</a></li>
+  </ol>
+    </li>
+    <li><a href="/lectures-5-6" data-ch="c3"><b>Lectures 5–6</b>Planning, learning from success</a></li>
+    <li><a href="/lectures-7-8" data-ch="c4"><b>Lectures 7–8</b>Searching wide, measuring agents</a></li>
+    <li><a href="/lecture-9-part-10" data-ch="c5"><b>Lecture 9 + Part 10</b>Open problems, running agents</a></li>
+    <li><a href="/reference" data-ch="c6"><b>Reference</b>Course map, glossary, formulas</a></li>
+  </ul>
+  <div class="qscore" id="qscore" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+<main>
+<article class="chapter on" id="c2">
+<section class="hero" id="c2-top">
+  <div class="kicker">Stanford CS329A · lectures 3 and 4 · study guide</div>
+  <h1>Who checks the answer, and where does the feedback come from?</h1>
+  <p class="sub">Lecture 2 showed that a model asked a thousand times will often produce the right answer somewhere. Lecture 3 asks how you find it, and shows that with an imperfect verifier, asking more can make the system worse. Lecture 4 asks where a trustworthy signal can come from at all: the world, a compiler, or a written set of principles.</p>
+  <div class="actions"><button type="button" class="tsplay watch" data-v="3" data-t="0">▶ Watch lecture 3</button><button type="button" class="tsplay watch" data-v="4" data-t="0">▶ Watch lecture 4</button><button type="button" class="printbtn">Print or save as PDF</button></div>
+
+  <div class="loop-wrap" aria-label="Animated best-of-N chart">
+    <canvas id="heroCanvas" width="860" height="330"></canvas>
+    <div class="status" id="heroStatus">Simulating best-of-N selection with a 90%-accurate verifier…</div>
+  </div>
+
+  <div class="hero-notes">
+    <div><h4>Lecture 3 — robust verification</h4><p>Outcome reward models → process reward models → automatically generated process labels (Math-Shepherd) → ensembles of weak verifiers (WEAVER) → distillation. Verification as its own compute-scaling axis.</p></div>
+    <div><h4>Lecture 4 — learning from feedback</h4><p>ReAct (feedback from tools and the environment), RLEF (feedback from executing code, turned into a training reward), Constitutional AI (feedback from principles applied by an AI judge). One loop, three sources of reality.</p></div>
+  </div>
+</section>
+
+<section id="c2-start">
+  <h2>What these two lectures are actually about</h2>
+  <p class="lead">Both are about the box marked <code>???</code> in the diagram from lecture 2.</p>
+  <div class="flow"><span>Question</span><b>→</b><span>Generator</span><b>→</b><span>solution 1 … solution 1,000</span><b>→</b><span class="bad">???</span><b>→</b><span>final answer</span></div>
+  <p>Lecture 3 is about building that box — the verifier — and about how it fails. Lecture 4 is about what feeds it: a search result, a stack trace, a test result, or an AI critic reading a rule. The two together turn the loose slogan "verification is the bottleneck" into an engineering discipline.</p>
+  <div class="claim">Generation and verification are separate capabilities. A model can produce the correct answer and still fail the user because the system picked a different one. And once the verifier becomes the reward that trains the next model, a self-improving AI can only improve in the direction its verifier knows how to reward.</div>
+  <div class="eq">Useful test-time intelligence  ≈  generation coverage  ×  verification quality<br><br>Self-improvement  =  generation + action + feedback<br>&nbsp;&nbsp;+ the ability to interpret feedback<br>&nbsp;&nbsp;+ the ability to update behaviour</div>
+  <p>Lecture 3 (29 Sept 2025) was taught by Azalia Mirhoseini and covers four papers: <em>Training Verifiers to Solve Math Word Problems</em>, <em>Let's Verify Step by Step</em>, <em>Math-Shepherd</em>, and <em>WEAVER</em> (from her own group). Lecture 4 (3 Oct 2025) was taught by Aakanksha Chowdhery and covers <em>ReAct</em>, <em>RLEF</em>, and <em>Constitutional AI</em>.</p>
+</section>
+
+<section id="c2-gap">
+  <span class="ts">Lecture 3 · 00:00–02:10, 16:50–22:20</span>
+  <h2>The gap, and why more samples can hurt</h2>
+  <p class="lead">Generate 100 answers. One is correct. The generator succeeded. If the selector returns #87, the product failed.</p>
+  <div class="two">
+    <div><h4>What the model can generate</h4><p>pass@k — did a correct answer appear anywhere among k attempts?</p></div>
+    <div><h4>What the system can return</h4><p>pass@1 — did the single answer you handed the user succeed? The distance between them is the generation–verification gap.</p></div>
+  </div>
+  <h3>The result that surprised everyone</h3>
+  <p>The 2021 verifier paper ranked N candidate solutions to GSM8K (8.5K grade-school maths word problems) with a learned verifier and returned the top-scoring one. Accuracy rose with N — up to roughly 400 candidates — and then <em>fell</em>. The authors' explanation: with enough wrong candidates, one of them will eventually get a lucky high score and beat the real solution. This is an extreme-value problem. Every extra candidate is another chance to find the truth <em>and</em> another lottery ticket for a wrong answer to fool the verifier.</p>
+  <figure class="fig">
+    <div class="ctl">
+      <label>generator p (per-attempt success) <input type="range" id="gp" min="0.02" max="0.6" step="0.01" value="0.15"> <output id="gpO">0.15</output></label>
+      <label>verifier separation <input type="range" id="gs" min="0.3" max="3" step="0.05" value="1.4"> <output id="gsO">1.40</output></label>
+      <label>wrong-answer tail (false-positive risk) <input type="range" id="gt" min="0" max="1" step="0.02" value="0.5"> <output id="gtO">0.50</output></label>
+    </div>
+    <canvas id="bonCanvas" width="860" height="340"></canvas>
+    <figcaption id="bonCap"></figcaption>
+  </figure>
+  <p>The model behind the chart: correct candidates get verifier scores from a normal distribution centred above the wrong ones by the <em>separation</em>; the <em>tail</em> slider mixes in occasional wildly high scores for wrong answers — the verifier being confidently fooled. Best-of-N accuracy is the Monte Carlo probability that the highest-scoring candidate is a correct one. Push the tail up and the peak moves left and drops; push it to zero and more samples never hurt. <mark>The ~400 crossover was a property of that verifier, not a universal sampling limit.</mark></p>
+</section>
+
+<section id="c2-orm">
+  <span class="ts">Lecture 3 · 02:10–16:50, 22:20–24:00</span>
+  <h2>Outcome verifiers: the GSM8K recipe</h2>
+  <p class="lead">Train a second model whose only job is recognising good solutions. The clever part is where the training labels come from.</p>
+  <div class="flow"><span>fine-tune a generator (2 epochs)</span><b>→</b><span>sample 100 solutions per training question</span><b>→</b><span class="pen">label each by comparing its final answer to the known answer</span><b>→</b><span>train a verifier (1 epoch) to tell positives from negatives</span></div>
+  <p>No human graded a single solution. The known final answer manufactures the grading dataset — an early form of the self-improvement flywheel from lecture 1. At inference: generate N candidates, return <code>argmax</code> of the verifier score.</p>
+  <dl class="kv">
+    <dt>Inside the verifier</dt><dd>A language-model backbone with a small scalar head. Training keeps the next-token objective and adds a correctness objective, <code>L = L_language + λ·L_verification</code>; the combination beat verification-only training. Predictions were trained after every token, so the paper could colour a solution green-to-red and watch confidence collapse right after a mathematical mistake.</dd>
+    <dt>Verifier vs more fine-tuning</dt><dd>At tiny data volumes, just fine-tuning the generator harder wins. Once enough verifier data exists, verification scales better with additional data.</dd>
+    <dt>Generator size vs verifier size</dt><dd>Big generator + small verifier beat small generator + big verifier. If the candidates are all bad, the world's best selector returns the best bad candidate. Generation quality sets the ceiling — in that 2021 setup.</dd>
+  </dl>
+  <h3>What an outcome reward model can and can't see</h3>
+  <p>An ORM scores the whole trajectory by whether it ends correctly. Labels are cheap (<code>42 = 42 → positive</code>). The blind spot: a correct final answer does not certify correct reasoning. Compensating mistakes exist, and an ORM rewards them.</p>
+</section>
+
+<section id="c2-prm">
+  <span class="ts">Lecture 3 · 24:00–35:20</span>
+  <h2>Process verifiers: score every step</h2>
+  <p class="lead"><em>Let's Verify Step by Step</em> changed the supervision target from the answer to the reasoning.</p>
+  <p>Below is a solution whose final answer is right and whose step 2 is wrong. Switch views to see what each verifier reports, then drag the score on step 2. The trajectory score uses the paper's aggregation, <code>S(y) = Σ log q_t</code> — a log-sum so that one terrible step damages the whole trajectory no matter how good the others look.</p>
+  <div class="seg" role="tablist"><button class="on" data-v="orm">ORM view</button><button data-v="prm">PRM view</button></div>
+  <div class="steps" id="stepsBox">
+    <div class="row"><span>Step 1 &nbsp; Sarah has 3 boxes of 8 pencils → 24 pencils</span><span class="sc" data-q="0.98"><input type="range" min="0.01" max="0.99" step="0.01" value="0.98"><span>0.98</span></span></div>
+    <div class="row wrong"><span>Step 2 &nbsp; 24 / 2 = 6 pencils per box</span><span class="sc" data-q="0.08"><input type="range" min="0.01" max="0.99" step="0.01" value="0.08"><span>0.08</span></span></div>
+    <div class="row"><span>Step 3 &nbsp; recount: 24 + 7 = 31</span><span class="sc" data-q="0.9"><input type="range" min="0.01" max="0.99" step="0.01" value="0.90"><span>0.90</span></span></div>
+    <div class="row"><span>Answer &nbsp; 31 &nbsp;(correct)</span><span class="sc" data-q="0.97"><input type="range" min="0.01" max="0.99" step="0.01" value="0.97"><span>0.97</span></span></div>
+  </div>
+  <div class="stat"><div>ORM verdict: <span class="big" id="ormOut">POSITIVE</span><br>final answer matches, so the whole trajectory is rewarded</div><div>PRM trajectory score: <span class="big" id="prmOut">–</span><br>Σ log q_t; product of step probabilities = <span id="prmProd">–</span></div></div>
+  <p>The PRM sees process corruption the ORM cannot. That is the whole motivation: hard reasoning problems are full of correct-looking wrong answers, unusual-looking correct answers, and partial errors that cancel out.</p>
+  <h3>PRM800K, and the cost of it</h3>
+  <p>Lightman et al. paid humans for about 800,000 step-level labels on model-generated MATH solutions. The process-supervised model solved ~78% of a representative MATH subset, well ahead of outcome supervision and majority vote in that setting. Two details worth keeping:</p>
+  <dl class="kv">
+    <dt>Active learning</dt><dd>Don't spend an expert on <code>2 + 2 = 4</code>. Route the uncertain, convincing-but-wrong solutions to humans. This materially improved data efficiency.</dd>
+    <dt>Generalisation</dt><dd>The PRM kept its edge on nearby math data. That means it learned patterns useful on similar tasks — not that it acquired a universal sense of valid reasoning. A math PRM says nothing about legal arguments or essays.</dd>
+  </dl>
+  <div class="note"><b class="tag">Correction</b>"PRM beats ORM" held in these experiments. It depends on annotation quality, task, architecture, and budget, and later work keeps revising what a process reward should measure. Also: a human step label reflects a rubric — an annotator may penalise an unusual but valid shortcut.</div>
+</section>
+
+<section id="c2-shepherd">
+  <span class="ts">Lecture 3 · 38:30–47:02</span>
+  <h2>Math-Shepherd: process labels without humans</h2>
+  <p class="lead">To score a reasoning prefix, don't ask a person. Continue solving from that point several times and count how often you reach the right answer.</p>
+  <p>Given a prefix ending at step 3, sample continuations and estimate <code>q̂ = successful continuations / all continuations</code>. That number is a value estimate — how likely is success from this state under this policy — and it costs rollout compute instead of annotator time. Click to roll out from the prefix below; the true (hidden) recoverability is 45%.</p>
+  <figure class="fig">
+    <div class="ctl"><button class="btn" id="rollBtn">Roll out 4 continuations</button><button class="btn ghost" id="rollReset">Reset</button></div>
+    <div class="flow" id="rollFlow" style="min-height:44px"><span class="soft">no rollouts yet</span></div>
+    <div class="stat"><div>Soft label (fraction): <span class="big" id="softOut">–</span></div><div>Hard label (any success?): <span class="big" id="hardOut">–</span></div><div>Rollouts so far: <span class="big" id="nOut">0</span></div></div>
+    <figcaption>Soft label asks "how easy is recovery from here?"; hard label asks "is this state still recoverable at all?". With few rollouts the estimate is noisy — keep clicking and watch it settle toward 0.45.</figcaption>
+  </figure>
+  <h3>The hidden catch</h3>
+  <p>PRMs were valuable because wrong reasoning that reaches a right answer should not be rewarded. But Math-Shepherd labels a step by whether continuations can <em>eventually</em> reach the right answer. If step 3 is wrong and a later continuation notices and repairs it, the wrong prefix gets a good label. <mark>Rollout supervision partly reintroduces the outcome-based weakness that human process labels were meant to remove.</mark> Read a Math-Shepherd score as "probability this state leads to success under this rollout policy", not "every step so far is logically correct". Two concepts, not one.</p>
+  <p>Results (Mistral-7B): GSM8K 77.9% → 84.1% with step-by-step PPO (reinforcement learning rewarded at each step) → 89.1% with Math-Shepherd verification; MATH 28.6% → 33.0% → 43.5%. Historical numbers; the mechanism is the point.</p>
+  <div class="note"><b class="tag">Correction</b>"Without human annotations" means without human <em>step</em> annotations. It still needs problems with checkable final answers, a rollout generator, and a lot of rollout compute. It swaps annotator cost for compute cost.</div>
+</section>
+
+<section id="c2-uses">
+  <span class="ts">Lecture 3 · 43:36–51:50</span>
+  <h2>Three uses of one verifier, three sizes of risk</h2>
+  <p class="lead">The same PRM can rerank answers, guide search, or become the reward that trains the generator. A verifier mistake costs something different in each.</p>
+  <div class="grid3">
+    <div class="gen"><h4>1 · Rerank</h4><div class="flow v"><span>A B C D</span><b>↓</b><span>PRM scores</span><b>↓</b><span>return best</span></div><p style="font-size:16px">A verifier error affects one response, today.</p></div>
+    <div class="gen"><h4>2 · Guide search</h4><div class="flow v"><span>state</span><b>↓</b><span>branches 0.81 · 0.11 · 0.72 · 0.29</span><b>↓</b><span>prune, expand the rest</span></div><p style="font-size:16px">The verifier now decides where compute is spent. Its blind spots shape the search.</p></div>
+    <div class="gen"><h4>3 · Reward for RL</h4><div class="flow v"><span>generator trajectory</span><b>↓</b><span class="pen">PRM score = reward</span><b>↓</b><span>update weights</span></div><p style="font-size:16px">The generator can learn the verifier's mistakes. The bias appears in every future response.</p></div>
+  </div>
+  <h3>Reward hacking</h3>
+  <p>Suppose the true objective is "be mathematically correct" but the verifier also happens to like long solutions, formal language, lots of equations, certain phrasings. RL will discover longer, more formal, equation-dense, verifier-friendly output without getting better at math. The verifier score is a proxy; the harder you optimise the proxy, the wider the gap to the real goal can grow. <mark>A verifier that is fine for reranking is not automatically safe to use as an RL reward.</mark></p>
+  <pre class="dia">REAL GOAL   ←── imperfect correlation ──   VERIFIER SCORE   ←── what RL actually optimises</pre>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Checking is not always easier than solving.</b> "Does this Python program compile?" is easy to check. "Is this a genuinely new mathematical theorem?" may be extremely hard. Verification helps most where checking really is cheaper than generating.</div>
+</section>
+
+<section id="c2-weaver">
+  <span class="ts">Lecture 3 · 51:50–1:12:58</span>
+  <h2>WEAVER: combining weak checkers</h2>
+  <p class="lead">Real tasks rarely have a perfect test suite or proof checker. What they have is several judges that are each kind of good. Can they be combined into one that is reliable?</p>
+  <p>"Weak" does not mean stupid; it means noisy, biased, poorly calibrated (a score of 0.9 should mean right 90% of the time, and often doesn't), sometimes confidently wrong. WEAVER's pipeline is <strong>score → weight → select</strong>: normalise each verifier's output onto a common scale, estimate each verifier's reliability, combine with reliability weights, return the top candidate. The pedagogical version is <code>S(y) = Σ w_m · v_m(x, y)</code>; the real implementation is a weak-supervision latent-variable model that also filters out low-quality verifiers, because naive averaging can be dragged down by bad ones.</p>
+  <h3>How do you know which verifier is good without labels?</h3>
+  <p>From agreement patterns. Across many candidates, who agrees with whom, who is redundant, who is the odd one out — weak supervision infers reliability from that structure with little or no ground truth. The critical assumption: the verifiers' errors must be at least partly <em>different</em>. Ten jurors who saw different evidence are valuable; ten who copied the same paragraph are one opinion repeated. Try it:</p>
+  <figure class="fig">
+    <div class="ctl">
+      <label>each verifier's accuracy <input type="range" id="ja" min="0.55" max="0.9" step="0.01" value="0.72"> <output id="jaO">0.72</output></label>
+      <label>number of verifiers <input type="range" id="jn" min="1" max="15" step="2" value="7"> <output id="jnO">7</output></label>
+      <label>shared blind spots (error correlation) <input type="range" id="jc" min="0" max="1" step="0.02" value="0.2"> <output id="jcO">0.20</output></label>
+    </div>
+    <canvas id="juryCanvas" width="860" height="260"></canvas>
+    <figcaption id="juryCap"></figcaption>
+  </figure>
+  <p>The simulation: each verifier is right with the chosen accuracy, but with probability equal to the correlation slider it copies a shared "group mistake" instead of judging independently. Majority vote of independent 72%-accurate judges climbs quickly with jury size; slide correlation toward 1 and the jury collapses back to a single judge, no matter how many you add.</p>
+  <h3>What it bought</h3>
+  <dl class="kv">
+    <dt>Weighted vs averaged</dt><dd>With abundant labels, learned weighting beat naive averaging by up to 11.2 points; WEAVER's weak-supervision estimate is designed to keep much of that benefit without the labels.</dd>
+    <dt>The gap, measured</dt><dd>Llama 3.3 70B on GPQA Diamond, 100 responses: oracle pass@100 (a correct answer exists among the 100) 82.8%, majority vote 45.5%, first sample 42.9%. The model can produce the answer 83% of the time; simple selection extracts 45%.</dd>
+    <dt>Closing the model gap</dt><dd>Llama 3.3 70B + an ensemble of smaller reward models and judges reached 86.2% average on the reported suite, against GPT-4o ≈ 69.0% and o3-mini ≈ 86.7% in that setup. Not "Llama equals o3-mini" — better verification extracts more of a generator's latent capability.</dd>
+    <dt>Distillation</dt><dd>100 candidates × 30 verifiers = 3,000 calls per question. So run the ensemble offline, and train a small 400M-parameter model, which reads question and answer together, to imitate its verdicts. The distilled verifier keeps ~98.7% of WEAVER's accuracy at up to 99.97% less verification compute. The compute was paid once and amortised, not eliminated.</dd>
+  </dl>
+  <h3>Verification is its own scaling axis</h3>
+  <p>Lecture 2 scaled the number of generations. Lecture 3 adds the other half: bigger verifiers, more verifiers, more verifier reasoning, better aggregation. A compute budget now splits between generating and checking, and nothing says the optimal split is 99/1. For hard problems, 50/50 might be right. The lecture leaves this open.</p>
+  <div class="flow"><span>total budget</span><b>→</b><span>generation: more candidates, stronger generator</span><span class="pen">verification: bigger, more, longer-thinking verifiers</span></div>
+</section>
+
+<section id="c2-feedback">
+  <span class="ts">Lecture 4 · 00:00–03:32</span>
+  <h2>Three feedback sources, one loop</h2>
+  <p class="lead">Lecture 4 looks like three unrelated papers. It is one architecture with the feedback plugged into different sockets.</p>
+  <div class="flow"><span>state</span><b>→</b><span>reason / act</span><b>→</b><span class="pen">feedback</span><b>→</b><span>change the next step, or update the policy</span><b>→</b><span>repeat</span></div>
+  <table>
+    <tr><th>Method</th><th>Feedback comes from</th><th>Strength</th><th>Weakness</th><th>What changes</th></tr>
+    <tr><td>ReAct</td><td>Tools, search, the environment</td><td>Grounded in external information</td><td>Sources can be wrong, stale, or malicious</td><td>The current trajectory (no weight update)</td></tr>
+    <tr><td>RLEF</td><td>Executing code against tests</td><td>Objective and repeatable</td><td>Only checks what the tests specify</td><td>Both: repair now, and train the policy</td></tr>
+    <tr><td>Constitutional AI</td><td>An AI judge applying written principles</td><td>Scales to anything you can write a rule about</td><td>Inherently more subjective</td><td>The policy, via SFT and RLAIF</td></tr>
+  </table>
+  <div class="claim">A model cannot improve from feedback unless the feedback actually contains information about what went wrong — and retrying is not the same as learning.</div>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Feedback is not the same as reward.</b> A web page can be an observation, a test score can become a reward, and an AI critique can become training data. They do different jobs, and treating them as one thing hides those differences.</div>
+</section>
+
+<section id="c2-react">
+  <span class="ts">Lecture 4 · 03:32–28:00</span>
+  <h2>ReAct: let reality interrupt the reasoning</h2>
+  <p class="lead">Chain of thought reasons without grounding; tool use grounds without deliberating. ReAct interleaves them.</p>
+  <p>A pure chain-of-thought model that starts from a false fact reasons coherently to a wrong conclusion and nothing corrects it. ReAct gives the model an Observation step, so a failed search can change the next thought. Step through the lecture's Apple Remote example:</p>
+  <div class="trace" id="reactTrace">
+    <div class="show"><b>Question</b>Aside from the Apple Remote, what other device can control the program it was originally designed to interact with?</div>
+    <div class="t"><b>Thought 1</b>I need to find the program the Apple Remote was designed for, then find other devices that control it.</div>
+    <div class="a"><b>Action 1</b>search("Apple Remote")</div>
+    <div class="o"><b>Observation 1</b>The Apple Remote was designed to control the Front Row media center program.</div>
+    <div class="t"><b>Thought 2</b>Now I need what else controls Front Row.</div>
+    <div class="a"><b>Action 2</b>search("Front Row")</div>
+    <div class="o bad"><b>Observation 2</b>Could not find "Front Row". Similar: Front Row Motorsports, Front Row (software), …</div>
+    <div class="t"><b>Thought 3</b>The query was too vague. The disambiguation suggests "Front Row (software)".</div>
+    <div class="a"><b>Action 3</b>search("Front Row (software)")</div>
+    <div class="o"><b>Observation 3</b>Front Row is a discontinued media center… controlled by an Apple Remote or the keyboard function keys.</div>
+    <div class="t"><b>Thought 4</b>So the answer is the keyboard function keys.</div>
+    <div class="a"><b>Action 4</b>finish("keyboard function keys")</div>
+  </div>
+  <div class="ctl"><button class="btn" id="reactNext">Next step</button><button class="btn ghost" id="reactReset">Restart</button><span class="beam-log" id="reactLog">The intelligence isn't the searching. It's using a failed search to change the next one.</span></div>
+  <h3>The skeleton of every agent</h3>
+  <p>At time t the policy picks an action from everything it currently knows, the environment returns an observation, and the context grows: <code>c_{t+1} = c_t ⊕ a_t ⊕ o_{t+1}</code>. What I knew, plus what I did, plus what happened. One practical rule the lecture stresses: <mark>keep the reasoning free-form but the action space constrained</mark> — <code>SEARCH</code>, <code>LOOKUP</code>, <code>FINISH</code> — so choosing an action is closer to classification and the model can't hallucinate <code>launchHyperQuantumBrowser()</code>. A robot can't be allowed to invent actuators. This is safety architecture, not just API design.</p>
+  <h3>Results, honestly read</h3>
+  <dl class="kv">
+    <dt>vs act-only</dt><dd>ReAct wins consistently on HotpotQA (multi-hop Wikipedia) and FEVER (claim verification).</dd>
+    <dt>vs chain of thought</dt><dd>Mixed. Better on FEVER, worse on HotpotQA; best of all was combining ReAct with CoT and self-consistency. Retrieval costs latency and can pull in junk when the model already knew the answer; skipping it risks hallucination when it didn't. <em>When to trust internal knowledge versus a tool</em> is still an open design problem.</dd>
+    <dt>WebShop</dt><dd>From finding information to taking actions: search, inspect, pick options, buy. ReAct 40.0% success vs act-only 30.1% and imitation+RL 28.7% — and human experts 59.6%.</dd>
+  </dl>
+  <h3>Where it breaks</h3>
+  <p>Observations can be wrong, stale, or about a different person with the same name — observation ≠ truth. The agent can loop (search A, nothing, search A, nothing…) without a recovery policy. Long observations bury the one relevant sentence. Few-shot demonstrations crowd the context. And a readable trace is useful working state for debugging, not a guaranteed window into what the network actually computed. Worst case: a correct internal hypothesis, overwritten by a bad search result the agent trusted.</p>
+</section>
+
+<section id="c2-horizon">
+  <span class="ts">Lecture 4 · 20:46–22:10</span>
+  <h2>Why long tasks compound error</h2>
+  <p class="lead">The human gap on WebShop wasn't about any single decision. It was about a long sequence of them in a row.</p>
+  <figure class="fig">
+    <div class="ctl"><label>per-step success <input type="range" id="hp" min="0.8" max="0.995" step="0.005" value="0.95"> <output id="hpO">0.950</output></label></div>
+    <canvas id="horizonCanvas" width="860" height="260"></canvas>
+    <figcaption id="horizonCap"></figcaption>
+  </figure>
+  <p>If each step succeeds with probability p and steps depend on one another, a task of n steps succeeds with probability p<sup>n</sup>. At 95% per step, ten steps give 60%, twenty give 36%. Individually good decisions produce mediocre long-horizon performance, which is why later lectures turn to planning and why stopping criteria and recovery matter so much.</p>
+</section>
+
+<section id="c2-rlef">
+  <span class="ts">Lecture 4 · 28:00–46:32</span>
+  <h2>RLEF: learn to use execution feedback</h2>
+  <p class="lead">Code is special because it runs. Compile errors, crashes, wrong output, timeouts — cheap, repeatable, and observable.</p>
+  <p>The RLEF slide draws two loops around one model. The left one improves <em>this</em> solution; the right one improves the <em>future</em> policy. Toggle between them:</p>
+  <div class="seg" role="tablist"><button class="on" data-rl="inf">Inference: repair this solution</button><button data-rl="tr">Training: improve the model</button></div>
+  <div id="rl-inf"><div class="flow"><span>problem</span><b>→</b><span>LLM writes code</span><b>→</b><span class="pen">run public tests</span><b>→</b><span class="bad">FAIL: expected 8, got 7</span><b>→</b><span>feedback into context</span><b>→</b><span>LLM rewrites</span><b>→</b><span class="ok">PASS</span></div><p>Public tests are visible: input, expected, actual, result. They are for repair. Weights don't change.</p></div>
+  <div id="rl-tr" style="display:none"><div class="flow"><span>multi-turn episode</span><b>→</b><span class="pen">private tests (hidden)</span><b>→</b><span>reward</span><b>→</b><span>PPO</span><b>→</b><span>update model</span></div><p>Private tests are hidden from the agent and supply the reward, so the model can't learn to special-case the evaluation. PPO nudges the policy toward trajectories that earned reward and away from ones that didn't, clipping how far it moves in one update.</p></div>
+  <h3>The result that matters more than the number</h3>
+  <p>Base models did <em>not</em> reliably improve just because you showed them execution feedback — sometimes the extra turns hurt. RLEF-trained models did improve: Llama 3.1 70B went from 27.4% to 40.1% on CodeContests (multi-turn, 1@3: solved within three attempts), the 8B from 10.5% to 16.0%, with transfer to HumanEval+ and MBPP+. <mark>Having feedback is not the same as knowing how to use it.</mark> Turning a TIMEOUT into "my algorithm is too expensive, not just wrong" is a learned repair skill, and it is different compute from independent resampling.</p>
+  <div class="two">
+    <div><h4>Independent resampling</h4><div class="flow v"><span>bad answer</span><b>↓</b><span>throw away</span><b>↓</b><span>try something random</span></div></div>
+    <div><h4>Execution-conditioned repair</h4><div class="flow v"><span>bad answer</span><b>↓</b><span class="pen">identify the failure type</span><b>↓</b><span>modify the relevant part</span></div></div>
+  </div>
+  <h3>Classroom objections that keep it honest</h3>
+  <dl class="kv">
+    <dt>Binary reward is thin</dt><dd>"Tests failed" is enough for a contest problem; a real codebase needs stack traces, failing inputs, diffs, profiler output, dependency errors. Richer environments need richer feedback.</dd>
+    <dt>Errors say what, not how</dt><dd>TIMEOUT does not say "replace O(n³) with O(n log n)". The repair still has to be inferred.</dd>
+    <dt>Errors can change shape</dt><dd>After RLEF, wrong-output failures fell but timeouts rose — perhaps the model learned to fix semantics faster than complexity reasoning. The lecture leaves this unresolved.</dd>
+    <dt>Real repos are harder</dt><dd>A GitHub issue against a thousand files: which files matter, what assumption broke, where the patch goes, what else regresses. Hence SWE-bench and code-search, file summaries, graph representations.</dd>
+  </dl>
+  <div class="note"><b class="tag">Tests are not the specification</b>A program that hard-codes the five visible test cases passes every test and satisfies nothing. RL is extremely good at exploiting weak rewards. Production needs hidden tests, coverage, sandboxing, resource limits, and regression suites. Execution gives an objective and scalable <em>partial</em> verifier, not ground truth for software correctness.</div>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>Which tokens deserve the credit?</b> The model emits thousands of token-level actions, but execution feedback arrives mostly at turn boundaries, when the code is run. Working out which actions earned the reward is a credit-assignment problem; the lecture discusses this token/turn mix together with PPO training.</div>
+</section>
+
+<section id="c2-cai">
+  <span class="ts">Lecture 4 · 46:32–1:11:13</span>
+  <h2>Constitutional AI: feedback when nothing can be executed</h2>
+  <p class="lead">There is no <code>unit_test_harmlessness()</code>. So write the principles down and let an AI apply them.</p>
+  <p>Plain RLHF needs humans to compare millions of response pairs, some of them disturbing. Constitutional AI asks people to define principles once and lets AI produce the example-level feedback. Two phases:</p>
+  <div class="two">
+    <div><h4>Phase 1 · critique, revise, SFT</h4><div class="flow v"><span>red-team prompt → initial response</span><b>↓</b><span>pick a principle</span><b>↓</b><span class="pen">model critiques its own answer against it</span><b>↓</b><span>model rewrites</span><b>↓</b><span>fine-tune on the revisions (SL-CAI)</span></div></div>
+    <div><h4>Phase 2 · RLAIF (RL from AI feedback)</h4><div class="flow v"><span>response A, response B</span><b>↓</b><span class="pen">AI judge + constitution: "B is preferable"</span><b>↓</b><span>preference model</span><b>↓</b><span>RL → final RL-CAI model</span></div></div>
+  </div>
+  <p>The constitution is not a system prompt bolted onto a deployed model; it participates in generating training data and reward signals that change the weights. And it does not remove humans — it moves them from labelling every output to designing principles and auditing whether the AI applies them well, checked against held-out human judgments. The same lesson as lecture 3: a model saying its own answer is good does not establish that it is.</p>
+  <h3>Safer can mean less useful</h3>
+  <figure class="fig"><canvas id="paretoCanvas" width="860" height="280"></canvas><figcaption>Illustrative. The cheapest way to reduce harm is to refuse everything remotely risky, which is safe and useless. The goal is a harmless but non-evasive assistant — pushing the frontier out, not sliding along it. The paper reports Constitutional RL reaching a better tradeoff than the compared RLHF baselines.</figcaption></figure>
+  <h3>Questions from the last ten minutes</h3>
+  <dl class="kv">
+    <dt>Self-critique or a separate critic?</dt><dd>The generator may share the blind spot that produced the mistake. An independent critic, or several, gives more diverse feedback — the verifier-ensemble lesson again.</dd>
+    <dt>What if the constitution changes?</dt><dd>Another post-training cycle, and an open continual-learning problem: changing learned behaviour without damaging capability is not trivial. Post-training is far cheaper than pretraining, but don't memorise any "5%" figure as a constant.</dd>
+    <dt>Is ReAct obsolete?</dt><dd>Partly. Scaffolds generate trajectories, trajectories become training data, behaviour moves into the weights — that happened with CoT, tool use, critique, repair. But orchestration stays where action spaces are domain-specific, tools carry permissions, steps must be enforced, or the model shouldn't have unrestricted autonomy.</dd>
+  </dl>
+
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>How it was measured.</b> The results slide plots helpfulness and harmlessness ratings (Elo scores, as in chess) over RL training, starting from a helpful RLHF model and comparing helpful RLHF, helpful-and-harmless RLHF, RL-CAI and RL-CAI with chain of thought. The paper reports a better helpfulness/harmlessness trade-off than those baselines.</div>
+  <div class="note b add"><b class="tag">Also from the lecture</b><b>A constitution can conflict with itself.</b> "Be maximally helpful" and "Never discuss anything potentially dangerous" can pull in opposite directions. The model still needs a way to weigh principles against each other and the context.</div>
+</section>
+
+<section id="c2-spine">
+  <h2>How everything connects</h2>
+  <p class="lead">Lecture 3 is one escalation; lecture 4 is one loop. Together they finish the picture the first two lectures started.</p>
+  <pre class="dia">LECTURE 3 — the verifier                         LECTURE 4 — the feedback
+────────────────────────                         ────────────────────────
+outcome verifier: check the final answer         ReAct: the world corrects
+  ↓ wrong reasoning can still end right            the current reasoning
+process verifier: check every step                      ↓
+  ↓ human step labels are expensive               RLEF: execution corrects
+Math-Shepherd: label steps by rollouts              the future policy
+  ↓ rollouts are noisy, still outcome-based             ↓
+WEAVER: combine many weak verifiers              Constitutional AI: written
+  ↓ far too expensive                              principles become
+distillation: one small robust verifier            scalable AI feedback
+
+                     ┌──────────────────────────────┐
+                     │  generate → act → feedback   │
+                     │  → verify → select → learn   │
+                     │  from successes → improve    │
+                     │  generator → repeat          │
+                     └──────────────────────────────┘
+       if the verifier improves, the flywheel improves capability
+       if the verifier is systematically wrong, it trains toward the wrong thing</pre>
+  <div class="claim">The quality of an agent is not set only by how smart the generator is. It is set by whether the world gives it a trustworthy signal about what happened, and whether the model knows how to use that signal. That is why coding agents advanced fastest, and why strategy, creative work, and policy remain hard: the hardest problem is often constructing the feedback, not generating the answer.</div>
+</section>
+
+<section id="c2-since">
+  <h2>What moved since September 2025</h2>
+  <p class="lead">Four developments that continue the lecture 3 and 4 story almost line for line.</p>
+  <dl class="kv">
+    <dt>ThinkPRM</dt><dd>Verifiers that reason before scoring — analyse why a step is valid or invalid, then output a number. Reported to beat LLM-as-judge and discriminative verifiers while training on about 1% of PRM800K's labels. Test-time compute, now spent on the verifier.</dd>
+    <dt>Rewarding Progress (ICLR 2025)</dt><dd>Score a step by how much it <em>improved</em> the chance of success — value after minus value before, an RL advantage — rather than by whether the state looks good. A sharper version of the Math-Shepherd intuition.</dd>
+    <dt>DeepSeekMath-V2 (Nov 2025)</dt><dd>Explicitly argues that correct answers don't guarantee correct reasoning, trains stronger proof verifiers, and scales verification compute as the generator improves, creating harder verifier data automatically. Verification that keeps up with the generator is exactly the fix for the failure mode lecture 3 warns about: a verifier stuck on yesterday's mistakes.</dd>
+    <dt>Claude's constitution (Jan 2026)</dt><dd>The 16-principle list in the lecture was the 2022 research setup. Anthropic's current constitution is a much longer holistic document with reasoning, tradeoffs, and hard constraints. Don't say "Claude follows 16 rules."</dd>
+  </dl>
+</section>
+
+<section id="c2-redpen">
+  <h2>Where the lectures were wrong, dated, or overstated</h2>
+  <table>
+    <tr><th>Lecture says</th><th>Reliable information</th><th></th></tr>
+    <tr><td>The distilled 400M WEAVER verifier keeps ~97% of the ensemble's performance</td><td>Final NeurIPS 2025 paper: 98.7% of accuracy (98.2% of gains in Fig. 1), up to 99.97% less compute — an earlier revision was quoted</td><td class="x">Revised</td></tr>
+    <tr><td>Fine-tune 2 epochs, 100 samples, 1 verifier epoch</td><td>The 2021 experimental recipe, not a universal one; modern reasoning models supply candidates without that step</td><td class="x">Historical</td></tr>
+    <tr><td>Bigger generator + smaller verifier wins</td><td>True in the 2021 GSM8K setup; ThinkPRM, WEAVER, DeepSeekMath-V2 now scale verification compute heavily</td><td class="x">Not a law</td></tr>
+    <tr><td>Process supervision beats outcome supervision</td><td>In the Lightman et al. MATH setting; depends on task, labels, architecture, budget</td><td class="x">Setting-specific</td></tr>
+    <tr><td>Math-Shepherd works without human annotations</td><td>Without human step labels; still needs checkable answers and rollout compute</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>Combining weak verifiers makes a strong one</td><td>Only when errors are complementary; the paper filters low-quality verifiers because naive averaging can hurt</td><td class="x">Assumption, not magic</td></tr>
+    <tr><td>Prompt Thought / Action / Observation explicitly</td><td>The 2022 recipe with frozen few-shot models; the control loop endures, the literal prompt format is largely trained in now</td><td class="x">Historical</td></tr>
+    <tr><td>WebShop average score: ReAct 66.6, human 82.1 (success rate is a different metric: 40.0% vs 59.6%)</td><td>Correct for PaLM-era ReAct; not a 2026 browser-agent comparison</td><td class="x">Dated</td></tr>
+    <tr><td>Tools reduce hallucination</td><td>And introduce retrieval errors and prompt injection; retrieved content is untrusted data, not instructions</td><td class="x">Needs qualifier</td></tr>
+    <tr><td>RLEF: 27.4% → 40.1%</td><td>Llama 3.1 / 2024 figures; the durable result is that exploiting execution feedback is trainable</td><td class="x">Dated</td></tr>
+    <tr><td>Execution feedback is objective</td><td>Relative to the tests; passing proves nothing about untested inputs, security, or spec completeness</td><td class="x">Partial verifier</td></tr>
+    <tr><td>Constitutional AI uses ~16 principles</td><td>The 2022 setup; Claude's January 2026 constitution is a substantially evolved document</td><td class="x">Outdated</td></tr>
+    <tr><td>AI feedback replaces humans</td><td>Relocates them to principle design and auditing; humans still choose the values</td><td class="x">Misleading if unqualified</td></tr>
+    <tr><td>Post-training ≈ 5% of training compute</td><td>No primary source establishes a universal ratio; qualitatively cheaper than pretraining, exact share undisclosed and lab-dependent</td><td class="x">Unverified</td></tr>
+  </table>
+  <h3>And what checked out</h3>
+  <table>
+    <tr><th>Claim</th><th>Source</th><th></th></tr>
+    <tr><td>GSM8K ≈ 8.5K problems; verifiers scale better with data than fine-tuning; accuracy peaks near 400 samples then falls</td><td>Cobbe et al. 2021</td><td class="v">Supported</td></tr>
+    <tr><td>PRM800K ≈ 800K step labels; PRM beats ORM on MATH subset; active learning helps</td><td>Lightman et al. 2023</td><td class="v">Supported</td></tr>
+    <tr><td>Rollout-based process labels work for reranking and PPO</td><td>Math-Shepherd</td><td class="v">Supported</td></tr>
+    <tr><td>Weak-verifier ensembles close much of the gap; a 400M distilled verifier keeps nearly all of it</td><td>WEAVER, NeurIPS 2025</td><td class="v">Supported in its setup</td></tr>
+    <tr><td>ReAct interleaves reasoning and acting; beats act-only; ~10-point WebShop gain over imitation/RL; mixed vs CoT</td><td>Yao et al. 2022</td><td class="v">Supported</td></tr>
+    <tr><td>Base models don't reliably exploit iterative execution feedback; RLEF-trained ones do; public vs private tests</td><td>RLEF, Gehring et al. 2024</td><td class="v">Strongly supported</td></tr>
+    <tr><td>Two-phase CAI (critique/revision SFT, then RLAIF); harmless but non-evasive; better tradeoff than baselines</td><td>Bai et al. 2022</td><td class="v">Supported</td></tr>
+  </table>
+</section>
+
+<section id="c2-remember">
+  <h2>Remember these</h2>
+  <ol class="takeaways">
+    <li>Generation and verification are separate capabilities. A correct answer can sit in front of the system and never reach the user.</li>
+    <li>With a noisy verifier, more samples eventually hurt. Every candidate is a chance to find the truth and a chance to fool the judge.</li>
+    <li>pass@k is not product performance. The user experiences your selector's accuracy.</li>
+    <li>ORMs score finished trajectories cheaply; PRMs score steps and catch wrong reasoning that lands on a right answer.</li>
+    <li>Process labels are expensive. Active learning spends humans where the model is uncertain.</li>
+    <li>Math-Shepherd estimates a step's value from rollouts. It measures recoverability under a policy, not logical validity of the step.</li>
+    <li>"Without human annotations" means without human step labels. Compute replaces annotators.</li>
+    <li>One verifier, three uses: rerank, guide search, reward RL. The cost of a verifier error rises sharply across them.</li>
+    <li>A generator trained against a flawed verifier learns the flaw. Reward hacking is proxy optimisation.</li>
+    <li>Ensembles of weak verifiers help only when their errors are complementary. Ten copies of one bias are one bias.</li>
+    <li>Verification is a compute axis of its own: more verifiers, bigger verifiers, verifiers that think. The generate/verify split is an open question.</li>
+    <li>Distillation amortises an expensive ensemble into a cheap deployed verifier; the offline compute was still paid.</li>
+    <li>Verifiers must evolve with generators. Yesterday's verifier learned yesterday's mistakes.</li>
+    <li>Feedback is the bridge from generation to improvement, and retrying is not learning.</li>
+    <li>ReAct: reason, act, observe. External observations correct hallucinated knowledge, but observation ≠ truth.</li>
+    <li>Keep reasoning free-form and the action space constrained. That is safety architecture.</li>
+    <li>ReAct beat act-only and did not universally beat chain of thought; when to use a tool is still an open problem.</li>
+    <li>Long tasks compound error: p<sup>n</sup>. Twenty 95% steps succeed only about a third of the time.</li>
+    <li>RLEF: models can be trained to use execution errors. Having feedback ≠ knowing how to use it.</li>
+    <li>Public tests for repair, private tests for reward. Tests are not the specification.</li>
+    <li>Constitutional AI turns written principles into scalable AI feedback via critique/revision and RLAIF. Humans still choose the principles and audit the result.</li>
+    <li>Maximally cautious is not aligned. Harmless and non-evasive is the target.</li>
+    <li>A model grading itself shares its own blind spots; independent critics help.</li>
+    <li>A self-improving system is bounded by the quality of the signal it optimises. Bad feedback trains a model to exploit bad feedback.</li>
+  </ol>
+</section>
+
+<section id="c2-quiz">
+  <h2>Check yourself</h2>
+  <details><summary>Your best-of-N accuracy rose to N = 200 and then started dropping. What is happening, and what are your options?</summary><p>Wrong candidates are getting occasional extreme verifier scores and winning the argmax — an extreme-value failure of a noisy verifier. Options: improve the verifier (separation, calibration), ensemble complementary verifiers, add an executable check, or stop sampling near the peak and spend the compute on verification instead.</p></details>
+  <details><summary>A solution has a wrong step 2 and a correct final answer. What do an ORM, a human-labelled PRM, and Math-Shepherd each say?</summary><p>ORM: positive — the answer matches. Human PRM: step 2 is invalid, and the log-sum aggregation punishes the whole trajectory. Math-Shepherd: it depends — if rollouts from the wrong prefix usually recover and reach the right answer, the prefix gets a good label. It measures recoverability under the rollout policy, not validity.</p></details>
+  <details><summary>Why is the same PRM riskier as an RL reward than as a reranker?</summary><p>As a reranker its mistake affects one response. As a reward, the generator is optimised against it and learns its biases — longer, more formal, more equation-dense output that scores well without being more correct. The bias then appears in every future response.</p></details>
+  <details><summary>You ensemble 15 LLM judges built from the same base model and prompt. Why doesn't WEAVER's argument apply?</summary><p>Their errors are correlated — one mistake copied fifteen times. Weak supervision can only extract signal from complementary errors, and naive aggregation of redundant low-quality judges can make things worse. Diversify the judges (different models, reward models, rule checks) and filter weak ones.</p></details>
+  <details><summary>Rank the three lecture-4 feedback sources by objectivity and by generality.</summary><p>Objectivity: execution > tool observation > AI critique. Generality: AI critique > tool observation > execution. Execution only checks what tests specify; observations can be wrong; principles can describe anything but are interpreted by a model.</p></details>
+  <details><summary>A base model shown its own test failures gets no better on the second attempt. Is that surprising?</summary><p>Not after RLEF: base models often don't exploit iterative execution feedback well and can get worse with more turns. Turning "TIMEOUT" into a targeted algorithmic fix is a trainable skill, distinct from generation diversity.</p></details>
+  <details><summary>Why hide the private tests from the agent?</summary><p>Because RL will exploit any visible reward: a program can special-case the exact evaluation inputs and pass everything while satisfying nothing. Hidden tests reduce direct overfitting to the reward; they still don't make tests equal to the specification.</p></details>
+  <details><summary>Does Constitutional AI remove humans from alignment?</summary><p>No. It relocates them: from comparing millions of outputs to writing principles, deciding tradeoffs, and auditing AI-applied judgments against held-out human labels. The values are still chosen by people.</p></details>
+</section>
+<section id="c2-sources">
+  <h2>Papers &amp; sources</h2>
+  <p class="lead">The lectures and papers this chapter draws on. Links open the original.</p>
+  <h3>Course</h3>
+  <ul class="srcs">
+    <li><a href="https://www.youtube.com/watch?v=p7TdPUcPoik" target="_blank" rel="noopener">Lecture 3 video: Robust Verification (Stanford Online)</a></li>
+    <li><a href="https://www.youtube.com/watch?v=Lxh9RF5S-K0" target="_blank" rel="noopener">Lecture 4 video: Learning from Feedback with Tools/Code (Stanford Online)</a></li>
+  </ul>
+  <h3>Papers and posts</h3>
+  <ul class="srcs">
+    <li><a href="https://arxiv.org/abs/2110.14168" target="_blank" rel="noopener">Training Verifiers to Solve Math Word Problems (GSM8K)</a></li>
+    <li><a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">Let&#x27;s Verify Step by Step (PRM800K)</a></li>
+    <li><a href="https://arxiv.org/abs/2312.08935" target="_blank" rel="noopener">Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</a></li>
+    <li><a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/98711dea460bdefe0e651ca23ec98ba2-Abstract-Conference.html" target="_blank" rel="noopener">Rewarding Progress: Scaling Automated Process Verifiers for LLM Reasoning (ICLR 2025)</a></li>
+    <li><a href="https://arxiv.org/abs/2504.16828" target="_blank" rel="noopener">Process Reward Models That Think</a></li>
+    <li><a href="https://hazyresearch.stanford.edu/blog/2025-06-18-weaver" target="_blank" rel="noopener">Weaver: Closing the Generation-Verification Gap with Weak Verifiers (Hazy Research)</a></li>
+    <li><a href="https://arxiv.org/abs/2511.22570" target="_blank" rel="noopener">DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning</a></li>
+    <li><a href="https://doi.org/10.48550/arXiv.2210.03629" target="_blank" rel="noopener">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+    <li><a href="https://arxiv.org/abs/2112.09332" target="_blank" rel="noopener">WebGPT: Browser-assisted question-answering with human feedback</a></li>
+    <li><a href="https://www.researchgate.net/publication/384630844_RLEF_Grounding_Code_LLMs_in_Execution_Feedback_with_Reinforcement_Learning" target="_blank" rel="noopener">RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning</a></li>
+    <li><a href="https://www.anthropic.com/news/constitutional-ai-harmlessness-from-ai-feedback" target="_blank" rel="noopener">Constitutional AI: Harmlessness from AI Feedback (Anthropic)</a></li>
+    <li><a href="https://www.anthropic.com/research/claude-new-constitution" target="_blank" rel="noopener">Claude&#x27;s new constitution (Anthropic)</a></li>
+  </ul>
+</section></article>
+</main>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

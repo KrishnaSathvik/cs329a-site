@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Improving AI Agents Glossary &amp; Formula Sheet</title>
+<meta name="description" content="66 terms from GRPO to WEAVER defined in plain English, 12 key formulas, and a map of all 9 CS329A lectures. Search the glossary by keyword.">
+<link rel="alternate" type="text/plain" href="https://cs329a.codebykrishna.com/llms.txt" title="llms.txt">
+<link rel="canonical" href="https://cs329a.codebykrishna.com/reference">
+<meta name="author" content="Krishna">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#F4F5F0">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CS329A Study Guide">
+<meta property="og:title" content="Self-Improving AI Agents Glossary &amp; Formula Sheet">
+<meta property="og:description" content="66 terms from GRPO to WEAVER defined in plain English, 12 key formulas, and a map of all 9 CS329A lectures. Search the glossary by keyword.">
+<meta property="og:url" content="https://cs329a.codebykrishna.com/reference">
+<meta property="og:image" content="https://cs329a.codebykrishna.com/og/c6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Self-Improving AI Agents Glossary &amp; Formula Sheet">
+<meta property="og:locale" content="en_US">
+<meta property="article:modified_time" content="2026-12-14">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-Improving AI Agents Glossary &amp; Formula Sheet">
+<meta name="twitter:description" content="66 terms from GRPO to WEAVER defined in plain English, 12 key formulas, and a map of all 9 CS329A lectures. Search the glossary by keyword.">
+<meta name="twitter:image" content="https://cs329a.codebykrishna.com/og/c6.png">
+<meta name="twitter:image:alt" content="Self-Improving AI Agents Glossary &amp; Formula Sheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Self-Improving AI Agents Glossary & Formula Sheet", "headline": "Self-Improving AI Agents Glossary & Formula Sheet", "description": "66 terms from GRPO to WEAVER defined in plain English, 12 key formulas, and a map of all 9 CS329A lectures. Search the glossary by keyword.", "url": "https://cs329a.codebykrishna.com/reference", "inLanguage": "en", "learningResourceType": "Study guide", "educationalLevel": "Beginner to intermediate", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "publisher": {"@type": "Person", "name": "Krishna", "url": "https://codebykrishna.com", "sameAs": ["https://medium.com/@codebykrishna", "https://codebykrishna.com"]}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "image": "https://cs329a.codebykrishna.com/og/c6.png", "about": [{"@type": "Thing", "name": "Glossary"}, {"@type": "Thing", "name": "Self-improving AI agents"}, {"@type": "Thing", "name": "Machine learning formulas"}], "isPartOf": {"@type": "WebSite", "name": "CS329A Study Guide", "url": "https://cs329a.codebykrishna.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CS329A Study Guide", "item": "https://cs329a.codebykrishna.com/"}, {"@type": "ListItem", "position": 2, "name": "Reference", "item": "https://cs329a.codebykrishna.com/reference"}]}]</script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>CS329A <em>Study Guide</em></span></a>
+    <nav class="tb-nav" aria-label="Chapters"><a href="/" data-ch="c0">Start here</a><a href="/lectures-1-2" data-ch="c1">Lectures 1–2</a><a href="/lectures-3-4" data-ch="c2">Lectures 3–4</a><a href="/lectures-5-6" data-ch="c3">Lectures 5–6</a><a href="/lectures-7-8" data-ch="c4">Lectures 7–8</a><a href="/lecture-9-part-10" data-ch="c5">Lecture 9 + Part 10</a><a href="/reference" data-ch="c6" class="on" aria-current="page">Reference</a></nav>
+    <button class="tb-btn" type="button" aria-expanded="false" aria-controls="msheet"><span class="lg">Sections</span><span class="sm">Menu</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <i class="tb-prog"></i>
+</header>
+<div class="page">
+<nav class="rail" aria-label="Chapters and sections">
+  <a class="course" href="/" style="text-decoration:none;color:inherit;display:block">CS329A Study Guide<small>Self-Improving AI Agents · unofficial guide to the Autumn 2025 lectures</small></a>
+  <ul class="chapters" id="chapters">
+    <li><a href="/" data-ch="c0"><b>Start here</b>Overview, basics, videos</a></li>
+    <li><a href="/lectures-1-2" data-ch="c1"><b>Lectures 1–2</b>How models learn to think longer</a></li>
+    <li><a href="/lectures-3-4" data-ch="c2"><b>Lectures 3–4</b>Checking answers, using feedback</a></li>
+    <li><a href="/lectures-5-6" data-ch="c3"><b>Lectures 5–6</b>Planning, learning from success</a></li>
+    <li><a href="/lectures-7-8" data-ch="c4"><b>Lectures 7–8</b>Searching wide, measuring agents</a></li>
+    <li><a href="/lecture-9-part-10" data-ch="c5"><b>Lecture 9 + Part 10</b>Open problems, running agents</a></li>
+    <li class="cur"><a href="/reference" data-ch="c6" class="on" aria-current="page"><b>Reference</b>Course map, glossary, formulas</a>
+<ol class="toc on" data-for="c6">
+    <li><a href="#c6-map">Course map</a></li>
+    <li><a href="#c6-glossary">Glossary</a></li>
+    <li><a href="#c6-formulas">Formula sheet</a></li>
+    <li><a href="#c6-how">How to use this guide</a></li>
+  </ol>
+    </li>
+  </ul>
+  <div class="qscore" id="qscore" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+<main>
+<article class="chapter on" id="c6"><section class="hero" id="c6-top">
+  <div class="kicker">Reference · use alongside any chapter</div>
+  <h1>The whole course on one page</h1>
+  <p class="sub">A map of the nine lectures and the proposed tenth, every term you need with a link back to where it is explained, and the handful of formulas worth knowing by heart. Press <kbd>/</kbd> anywhere to search the glossary.</p>
+  <div class="actions"><button type="button" class="printbtn">Print or save as PDF</button></div>
+</section>
+
+<section id="c6-map">
+  <h2>Course map</h2>
+  <p class="lead">Each part removes one bottleneck, and the next one becomes visible. Click any stop to open it.</p>
+  <ol class="cmap">
+    <li><a href="/lectures-1-2"><span class="n">Part I · L1</span><b>How we got here</b>Scaling, few-shot, chain of thought, post-training, reasoning models.</a><i>bottleneck: one answer, one try</i></li>
+    <li><a href="/lectures-1-2"><span class="n">Part II · L2</span><b>Test-time compute</b>Sample many times; coverage rises as pass@k.</a><i>bottleneck: which answer is right?</i></li>
+    <li><a href="/lectures-3-4"><span class="n">Part III · L3</span><b>Robust verification</b>Outcome and process verifiers, Math-Shepherd, WEAVER.</a><i>bottleneck: the world's feedback</i></li>
+    <li><a href="/lectures-3-4"><span class="n">Part IV · L4</span><b>Feedback</b>ReAct, execution feedback (RLEF), Constitutional AI.</a><i>bottleneck: which path to explore</i></li>
+    <li><a href="/lectures-5-6"><span class="n">Part V · L5</span><b>Planning</b>LATS tree search, SPRINT parallel plans, SWiRL step-wise RL.</a><i>bottleneck: wins vanish after inference</i></li>
+    <li><a href="/lectures-5-6"><span class="n">Part VI · L6</span><b>Train-time scaling</b>STaR, GRPO, DAPO: successes become the next model.</a><i>bottleneck: knowledge outside the weights</i></li>
+    <li><a href="/lectures-7-8"><span class="n">Part VII · L7</span><b>Search &amp; deep research</b>AlphaCode, 10@k, agentic RAG, Search-o1.</a><i>bottleneck: does any of it work?</i></li>
+    <li><a href="/lectures-7-8"><span class="n">Part VIII · L8</span><b>Evaluating agents</b>METR horizons, 50% vs 80%, GDPval, DeepScholar.</a><i>bottleneck: the loop's own limits</i></li>
+    <li><a href="/lecture-9-part-10"><span class="n">Part IX · L9</span><b>Future research</b>Diversity, verifiers, curricula, intelligence per watt, memory.</a><i>bottleneck: running it safely, for real</i></li>
+    <li class="prop"><a href="/lecture-9-part-10"><span class="n">Part 10 · proposed</span><b>Running agents in practice</b>Memory, durable state, permissions, observability. Not a Stanford lecture.</a></li>
+  </ol>
+</section>
+
+<section id="c6-glossary">
+  <h2>Glossary</h2>
+  <p class="lead">Short definitions. The arrow on each entry takes you to the section that explains it properly.</p>
+  <div class="gloss-ctl">
+    <input type="search" id="glossQ" placeholder="Search terms — e.g. verifier, GRPO, horizon" aria-label="Search the glossary" autocomplete="off">
+    <div class="seg" id="glossCh" role="group" aria-label="Filter by chapter"><button class="on" data-g="all">All</button><button data-g="c1">Lectures 1–2</button><button data-g="c2">3–4</button><button data-g="c3">5–6</button><button data-g="c4">7–8</button><button data-g="c5">9 + Part 10</button></div>
+    <span class="gcount" id="glossN"></span>
+  </div>
+  <dl class="gloss" id="gloss"></dl>
+  <p class="gempty" id="glossEmpty" hidden>No term matches. Try a shorter word.</p>
+</section>
+
+<section id="c6-formulas">
+  <h2>Formula sheet</h2>
+  <p class="lead">Twelve expressions carry most of the course. Each one says what it is for and where it is used.</p>
+  <div class="fsheet">
+    <div class="f"><div class="eq">pass@k = 1 − (1 − p)<sup>k</sup></div><p>Chance at least one of <i>k</i> independent tries succeeds, when one try succeeds with probability <i>p</i>. Coverage, not accuracy.</p><a href="/lectures-1-2#c1-passk">Lectures 1–2 →</a></div>
+    <div class="f"><div class="eq">capability ≈ coverage × verification</div><p>Useful test-time intelligence. Coverage you can't select from is worth nothing; the difference is the generation–verification gap.</p><a href="/lectures-1-2#c1-gap">Lectures 1–2 →</a></div>
+    <div class="f"><div class="eq">S(y) = Σ<sub>t</sub> log q<sub>t</sub></div><p>Process-verifier trajectory score: sum of log step-correctness. One terrible step sinks the whole solution.</p><a href="/lectures-3-4#c2-prm">Lectures 3–4 →</a></div>
+    <div class="f"><div class="eq">P(task) = p<sup>n</sup></div><p>Dependent steps compound. Twenty steps at 95% each succeed only about a third of the time — why long tasks need feedback.</p><a href="/lectures-3-4#c2-horizon">Lectures 3–4 →</a></div>
+    <div class="f"><div class="eq">UCT(s) = V(s) + w·√(ln N(parent) / N(s))</div><p>Which node to expand next in tree search: value plus a bonus for nodes rarely visited. Used by LATS.</p><a href="/lectures-5-6#c3-uct">Lectures 5–6 →</a></div>
+    <div class="f"><div class="eq">A<sub>i</sub> = (r<sub>i</sub> − mean(r)) / std(r)</div><p>GRPO advantage: score each sample against its own group, no critic network. All-correct or all-wrong groups give zero signal.</p><a href="/lectures-5-6#c3-grpo">Lectures 5–6 →</a></div>
+    <div class="f"><div class="eq">1 − ε<sub>low</sub> ≤ π<sub>new</sub>/π<sub>old</sub> ≤ 1 + ε<sub>high</sub></div><p>Clipped policy ratio. DAPO's Clip-Higher raises ε<sub>high</sub> so rare exploratory tokens can grow.</p><a href="/lectures-5-6#c3-dapo">Lectures 5–6 →</a></div>
+    <div class="f"><div class="eq">P(success) = 1 / (1 + (t / h<sub>50</sub>)<sup>k</sup>)</div><p>METR's logistic: success against human task duration <i>t</i>. <i>h</i><sub>50</sub> is the 50% time horizon; demand higher reliability and the usable horizon shrinks.</p><a href="/lectures-7-8#c4-metr">Lectures 7–8 →</a></div>
+    <div class="f"><div class="eq">h(T) = h<sub>0</sub> · 2<sup>T / D</sup></div><p>Horizon extrapolation with doubling time <i>D</i> (about seven months in the lecture's fit). Exponential trends are fragile to extrapolate.</p><a href="/lectures-7-8#c4-metr">Lectures 7–8 →</a></div>
+    <div class="f"><div class="eq">q<sub>t+1</sub>(r|x) ∝ q<sub>t</sub>(r|x) · w(r)</div><p>Self-training as repeated selection. Common successful strategies get amplified; rare useful ones disappear — diversity collapse.</p><a href="/lecture-9-part-10#c5-diversity">Lecture 9 →</a></div>
+    <div class="f"><div class="eq">r<sub>propose</sub> = 0 if r̄ = 0, else 1 − r̄</div><p>Absolute Zero's learnability reward: tasks the solver always or never solves are worth nothing.</p><a href="/lecture-9-part-10#c5-curriculum">Lecture 9 →</a></div>
+    <div class="f"><div class="eq">IPW = accuracy / power · energy = power × time</div><p>Intelligence per watt. Per-joule comparisons include runtime: a hungrier but faster system can use less energy.</p><a href="/lecture-9-part-10#c5-watt">Lecture 9 →</a></div>
+  </div>
+</section>
+
+<section id="c6-how">
+  <h2>How to use this guide</h2>
+  <dl class="kv">
+    <dt>First pass</dt><dd>Read each chapter's opening section, the diagram that shows how its ideas connect, and "Remember these". That is the course in about an hour.</dd>
+    <dt>Second pass</dt><dd>Play with every interactive figure until you can predict what a slider does before you move it.</dd>
+    <dt>Before an exam or interview</dt><dd>Do every "Check yourself" question. Answer out loud first, then open it and mark it <em>Got it</em> or <em>Review</em>; your marks are saved in this browser and counted in the sidebar.</dd>
+    <dt>Corrections</dt><dd>Each chapter has a "Where the lectures were wrong, dated, or overstated" section. Read it before quoting any number.</dd>
+    <dt>Keys</dt><dd><kbd>[</kbd> and <kbd>]</kbd> move between chapters, <kbd>/</kbd> searches the glossary, <kbd>g</kbd> opens this reference.</dd>
+  </dl>
+</section>
+</article>
+</main>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>
