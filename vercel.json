@@ -1,6 +1,23 @@
 {
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/lectures-1-2", "destination": "/lectures-1-2.html" },
+    { "source": "/lectures-3-4", "destination": "/lectures-3-4.html" },
+    { "source": "/lectures-5-6", "destination": "/lectures-5-6.html" },
+    { "source": "/lectures-7-8", "destination": "/lectures-7-8.html" },
+    { "source": "/lecture-9-part-10", "destination": "/lecture-9-part-10.html" },
+    { "source": "/reference", "destination": "/reference.html" }
+  ],
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/lectures-1-2.html", "destination": "/lectures-1-2", "permanent": true },
+    { "source": "/lectures-3-4.html", "destination": "/lectures-3-4", "permanent": true },
+    { "source": "/lectures-5-6.html", "destination": "/lectures-5-6", "permanent": true },
+    { "source": "/lectures-7-8.html", "destination": "/lectures-7-8", "permanent": true },
+    { "source": "/lecture-9-part-10.html", "destination": "/lecture-9-part-10", "permanent": true },
+    { "source": "/reference.html", "destination": "/reference", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
